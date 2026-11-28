@@ -1,6 +1,6 @@
 {
- "hash": "a19bb98ce1e0",
- "count": 7,
+ "hash": "1c2b8d017153",
+ "count": 8,
  "styles": [
   {
    "slug": "anatomy-iso-object",
@@ -232,6 +232,54 @@
    "demo_files": []
   },
   {
+   "slug": "papercraft-popup",
+   "en": "Papercraft Pop-up",
+   "cn": "手工立体纸艺",
+   "based_on": "Papercraft skill by Shikhar (https://github.com/xikhar/papercraft, MIT License, Copyright (c) 2026 Shikhar, v0.7.0)",
+   "borrows": [
+    "everything is a flat printed sheet with thickness; form only from cutting, folding, layering and slotting (crossed cards for round things)",
+    "dead matte paper, one low warm key from the side, soft shadows tinted by the world (never grey or black)",
+    "every print is a small layered collage: 3-5 inks, 3+ value steps, lit-side lip + short soft shadow per layer, thin dark cut edge",
+    "macro long lens looking 40-55 degrees down, printed ground past every edge, one sharp band with tilt-shift blur above and below, big blurred pieces on the bottom edge",
+    "paper moves only by rotating about creases: rise with 8-15% overshoot and a 2-3 cycle quiver, still by about 1 s, nearest card first, staggered",
+    "soft, warm, sparse paper sounds (band-limited noise flaps); the world is dressed with a few kinds of paper life"
+   ],
+   "size": "1920x1080",
+   "test_size": "1920x1080",
+   "fps": 30,
+   "library_version": "n/a (own adaptation of an MIT project; engine rewritten in Canvas 2D, no code or art copied)",
+   "created": "2026-11-29",
+   "status": "draft",
+   "line": "A pop-up storybook: flat printed cardstock pages rise on hinges with a springy overshoot, cast soft warm shadows, and are seen through a tilt-shift macro lens looking down into the paper world.",
+   "line_cn": "一本立起来的立体书：印好的卡纸片绕折痕弹起、过冲、余颤，落下暖色软影，用移轴微缩镜头从斜上方看进整个纸世界。",
+   "source": "https://github.com/xikhar/papercraft — MIT License, Copyright (c) 2026 Shikhar (skill v0.7.0). Only the method and numbers were studied; demo/ is our own Canvas 2D code, our own paper prints, palette and synthesised sound. Nothing from the upstream repo's code, gallery images or sounds is copied. The upstream LICENSE is kept as demo/LICENSE-upstream-papercraft.txt.",
+   "license": "Upstream: MIT (Copyright (c) 2026 Shikhar). Our demo code and prints: own work. Fonts: Noto Sans CJK SC (SIL OFL 1.1), see demo/FONTS.md.",
+   "audio": "self-synthesised with numpy (soft paper flaps, chord pad, pentatonic plinks); no external music, no TTS. The public site strips the audio track.",
+   "dir": "papercraft-popup",
+   "poster": "papercraft-popup/test.jpg",
+   "video": "papercraft-popup/test.mp4",
+   "styleframe": "papercraft-popup/styleframe.jpg",
+   "md": {
+    "STYLE.md": "# Papercraft Pop-up 手工立体纸艺 — Style Prompt\n\n> 一本立起来的立体书：印好的卡纸片从印刷地面上沿折痕立起，落下暖色的软影，用一支长焦移轴镜头从斜上方看进去。\n> 来源：https://github.com/xikhar/papercraft（agent skill，**MIT License，Copyright (c) 2026 Shikhar**，v0.7.0）。我们学它的方法和数值；样片里的代码、纸片图案、配色、音效全部自己重写，没有复制它的代码或图库图片。\n> 下面的数字来自它的 SKILL.md / references/look.md / motion.md 的「站得住的起点值」，样片实测见 DEMO.md。\n\n## 1. Essence, and what it is not\n- 核心不变量：**一切都是有厚度的平纸片**。形体只来自剪、折、叠、插接，绝不是雕出来的体积。卡片厚度约为主角高度的 1.5–3%；零厚度像贴纸，太厚像泡沫板。\n- 圆柱形的东西（树、仙人掌、柱子）= 两张印好的纸片 90° 十字插接；房子、盒子 = 折出来的体；矮的东西（草、灌木、石头）= 单片或叠片朝向镜头；山丘 = 3–5 张错开 10–15% 明度的弧形叠片，**地面始终是平的**。\n- 不是：塑料/毛毡/布料质感；3D 软体玩具；矢量扁平插画；光滑 PBR；撕纸拼贴（除非片子就要撕边）；桌上摆一本书的实拍感。\n\n## 2. Materials & rendering\n- **死哑光**：只有漫反射（软分界，wrap≈0.3），无高光、无反射、无光泽；高光溢出像素 <1%。\n- **每张印刷 = 一小块分层纸拼贴**：一个厚实的轮廓里 3–5 种墨色、3 档以上明暗、一种装饰，按「从后到前」一层层剪贴：先结构（枝干、层瓦、框、板），再用与底色**反差**的大图案（叶、瓦、铆钉、鳞、扇形、条纹、窗）。每一层在下一层上投一条短而软的暖色影，受光边有一圈细浅唇。线不得细于件宽的约 2–3%，图案要大、数得清（一棵树冠 15–25 片叶，每片约冠宽 1/7）。\n- **切边**：贴着轮廓一条细深褐线（屏幕上约 1.5–2.5 px），只在迎光的边内侧加一道浅高光；不加均匀白边（贴纸光圈），不发光，不撕。折痕不是切口，铰链根部不描边。\n- **光**：一盏低位主光从侧面来（暖色，距镜头轴 45–65°，仰角 45–55°；黄昏 20–35°），正面补光约主光 1/4–1/3，让朝向镜头的卡不发灰。**影子是世界的颜色**：暖地面上是暖琥珀，雪地是淡紫蓝，水下是深青，夜里是藏蓝；绝不灰黑；贴地处清晰、离地越远越虚（半影≈0.2–0.3×间隙）。每件立着的东西都要「踩」在地上（接触暗角）。\n- **镜头**：长焦（垂直视场 24–32°），向下 40–55°，**印刷地面铺满画面每一边**：没有地平线、天空、背景幕、书口、桌子。一条清晰带占画面 36–45%，上下按深度渐虚到 12–18 px 半径（1080p），压在画面下沿的大块虚化纸片卖「微缩」感。\n- **纤维**：每张纸一条安静的纤维（不是毛毡也不是织纹）；屏幕噪点最多约 1%，不能用整屏噪点冒充纸。\n\n## 3. Colour logic\n- 颜色由主题、情绪、时辰**推导出来**：8–12 个 hex，有角色（地面亮/暗、主色族、两个反差强调色、墨、影色、雾）。不得照搬示例或图库的色值。\n- 一个主色族由纸片承担；地面比纸片亮约 0.16–0.22、饱和度低约 0.16–0.25（片子点名深色地面，如黑沙、夜水，则相反：地面更暗，纸片更亮）。每件有一两个与底色反差的强调（锈红圆顶上的奶油铆钉、橙树上的红叶），不要同色系 tone-on-tone。\n- 绿要用「纸绿」（偏黄、偏灰），不用电子游戏饱和绿；白用奶油，黑用深墨；饱和度随世界走（彩色主题 0.55–0.75，雪/雾远低于此）。\n- 不用整屏彩色雾或滤镜；情绪靠光、漏光、雾、调色。\n\n## 4. Type & subtitles\n- 上游的原则：界面也是纸，**用纸做的 UI**（卡片、纸条、按钮、模态框）、墨与光，不要玻璃、发光按钮、X 光轮廓。\n- 我们改成影片字幕时：字幕是一张**奶油卡纸条**（深褐切边、下压一层芥黄纸、左侧锈红纸签带剪纸图标），贴屏幕下三分之一，绕底边翻起；关键词用锈红，其余深墨；字≥72 px，标题 120 px；同屏只一张。字体用 OFL 的思源黑体 Bold。\n\n## 5. Motion quality\n- **纸只会绕折痕转**：每个运动件是绕折痕的刚性卡片，一个标量 p；不缩放、不拉伸、不淡入。\n- **立起**：0.18–0.32 s 带速度到直立，**过冲 8–15%（7–13°）**，余颤 2–3 个周期（4–6 Hz，一次比一次小），约 1 s 完全静止。\n- **落下**：更软：先外翘 ~2° 一抖，加速落下，在地面一次小拍（1–3%），贴住；0.5–0.85 s 完成。\n- 大的慢、小的快（频率比 1.2–1.6）；绝不齐步：一件内部各片错 0.05–0.1 s，场景内按距离错开约 0.02 s/单位，每张 ±3% 抖动。\n- 闲置只是耳语：绕自己铰链最多 2.5° 摆动（0.4–0.8 Hz），墙、屋顶、石头不摆。一次性的折叠可以大胆，天天看的东西（步态、闲置、镜头）要安静（原作者把评审要求的晃动砍到 1/2–1/3）。\n- 立起顺序按「平放叠放顺序」：3D 里卡片向后折，所以离镜头最近的先起；收回是严格倒放。\n- 所有状态是固定时钟 t 的纯函数（20/60/144 fps 结果相同）。\n\n## 6. Camera grammar\n- 微缩长焦，俯角 40–55°，地面出画；影片里镜头必须动：缓推、平移、拉远，一般不硬切；每个镜头都有一次镜头运动，停留 ≤2–3 s。\n- 影片镜头用控制器按时间给路径（目标点、距离、俯角、偏航），用缓入缓出；若绕行超过 ~20°，十字插接的树要保证没有一片正好侧着变成「刀片」。\n- 主角（若有）放在清晰带内，偏离中心；没有主角的场景/影片也可以（上游的 3D harness 支持无主角）。\n\n## 7. Sound palette\n- 轻、暖、低、稀：纸片翻起 = 一声带通噪声（中心约 1.6 kHz，≥80% 能量在 1.5 kHz 以下），一个动作一响，间隔 ≥0.5 s；有主角则脚步更轻。\n- 有音乐时音乐领先，纸声峰值比音乐低 16–20 dB（上游自带毡锤钢琴音色，我们自己合成）。\n- 原作者反复要求「更安静、更稀」，拿不准就减。\n\n## 8. Native moves\n- 平的一页 → 立起来：整片世界从平放状态按顺序立起（最近的先起，错开）。\n- 折叠立起 + 过冲余颤；折回平放；插接的树一起转。\n- 机关：滑槽、拉杆、转盘（纸做的小机构）。\n- 雨、雪、花瓣、鸟、烟、云影等「活的」东西也是纸，小而慢，选 3–5 种，站着不动时也在动。\n- 水/地面是印出来的；水是印在页面上的纸层，不是反光体。\n\n## 9. Pitfalls of the medium（上游的「假纸」清单，全部要避开）\n- 高光/反射/PBR 默认；灰黑影或每层一模一样的投影；整屏彩色雾或褐色滤镜。\n- 零厚度、卡片正侧面看成刀片；卡片互相穿插（z-fighting）。\n- 轮廓一圈均匀的白边（贴纸光圈）、发光边、撕边。\n- 平面矢量填色、单色细线画、织物毛毡纹理；一个主角只是一张平卡。\n- 桥/阶梯/码头用一张竖卡；凸起的整块地形。\n- 整屏噪点冒充纸；全清晰或全虚化；空地上几件小道具、复制粘贴的重复件、可见瓦片网格。\n- 画面里出现地平线、天空、背景、桌子、书口；平的侧视。\n- 霓虹、饱和游戏绿、纯白、纯黑；地面比纸片更暗更艳（除非片子点名）。\n- 缩放弹出、挤压拉伸、淡入、滑动的剪纸；常驻忙碌的弹跳闲置。\n\n## 10. Engine\n- 上游：three.js r187（CDN）+ Canvas/SVG/CSS，纯浏览器，无需生图；Python 脚本（numpy、Pillow、Playwright、ffmpeg）做截帧、测量（measure.py）、A/B 对比；固定时钟 `restart()/step()`；按需读取的 references/ 全套方法文档。\n- 我们的样片（demo/）：**不用 three.js**，纯 Canvas 2D 自写——伪 3D 相机投影（FOV 30°）、每张纸片用铰链世界坐标求仿射、分层印刷、世界色投影层、两级移轴模糊、固定时钟逐帧渲染。想要真 3D、真阴影、行走主角时，用上游 three.js 路线（装 skill：`npx skills add xikhar/papercraft`）。\n- 自检（不变量）：上游规定每次改完都在 100% 和 3× 放大下看一遍清单（地面出画、清晰带、每张印刷是分层拼贴、切边不成白边、影子不是灰的、没有凭空出现的东西）。本库样片的核对见 demo/checklist.md。\n\n## 11. Variation space / known gaps for next version\n- 世界、配色、光线、结构类型、主角随题材变（海底、火星穹顶、雪村、夜市……上游图库另有 21 张例图），**不变的只有上面的材质与运动法则**；不要把样片的水循环题材当模板。\n- 样片没有做：会走路的 3D 纸偶主角、插接的箱形折叠体（房子只是单片）、真阴影贴图、夜景/雨景灯光、竖屏。\n- 竖屏/方图：上游镜头固定短边，竖屏要靠近并让主体避开平台字幕区（formats.md）；本库尚未实测。\n- 样片的世界很小（85 张卡片、12 种，其中树各算两片；上游建议清晰带里 100–250 件、约 20 种）；要更像上游的密度，需要更多种类的件。\n\n## 12. 改成动画短片时怎么用\n- **平页→立体**：片头先给「一页平的印刷」，叙事点到哪一组，哪一组立起；立起那一帧对应旁白关键词（±1 帧）。\n- **镜头跟着立起的东西走**：推近到当前这一组，拉远收尾；不硬切，镜头一直在动。\n- **每个元素必须有可见入场**（我们的铁律）：纸片先从地面的「槽」里滑出约 0.24 s 再绕折痕立起，地面纸层从屏幕边滑入，水纸条沿河一路铺开，雨滴从云后面落出。这比上游更严（上游把「滑动的剪纸」列为假纸，纯铰链入场更好；本库样片为避免凭空出现才加了槽滑）。\n- 字幕条 = 奶油纸卡，绕底边翻起，换句时先折倒再翻起新的；不放玻璃感面板。\n- 配乐：安静的和弦垫底 + 纸声一组一响 + 事件音（本片是雨滴落地的五声音阶轻拨），一律自己合成；不用 TTS。\n- 不要像 AI 做的：每件有名字可叫、图案是剪出来的大块、影子是暖色不是黑；不放品牌 logo、不放别人的作品截图。\n",
+    "CHANGES.md": "# Changes — Papercraft Pop-up 手工立体纸艺（基于 xikhar/papercraft，MIT © 2026 Shikhar）\n\n| Section | Base (xikhar/papercraft v0.7.0) | Now (ours) | Why |\n|---|---|---|---|\n| 来源 | 一个 agent skill：three.js 为主、Canvas/SVG/CSS 为辅 | 只学方法与数值，**不复制代码、纸片图案、图库图片**；样片全部自己写 | 版权与「别人的东西不放进库」规则；MIT 允许，但仍保留署名与许可说明 |\n| §10 engine | three.js r187，真 3D 相机、真阴影贴图、行走主角 | 纯 Canvas 2D 伪 3D（相机投影 + 每张纸片铰链仿射 + 世界色投影层） | 无需联网加载库、能固定时钟逐帧渲染、可离线复现；代价是无真 3D 阴影与插接遮挡 |\n| §5 / §12 入场 | 纸只绕折痕转；「滑动的剪纸、淡入」是假纸 | 每张纸片先从地面槽里滑出 0.24 s 再立起；地面纸层从屏幕边滑入；云随风漂移 | 我们的铁律「每个元素有可见入场，不能凭空出现」；折叠起点是平放，平放的整片会凭空出现，所以加了槽滑。这是对上游的**有意偏离** |\n| §4 字幕 | 界面是纸做的 UI，但没有字幕条规范 | 奶油纸卡条（切边 + 芥黄下垫 + 锈红纸签图标），绕底边翻起 | 影片需要字幕；用 scaleY=sin(角度) 近似翻起，是屏幕空间叠加层 |\n| §6 镜头 | 影片镜头用控制器、holds 2–3 s | 每个 2 秒窗都有位移≥8%宽或缩放≥5%，用 EASE_SIG | 我们的动画导演规则 |\n| §7 声音 | 纸声 + 毡锤钢琴（上游自带音色） | numpy 自己合成：带通噪声翻页 + 和弦垫 + 雨滴五声音阶轻拨；响度 −14 LUFS | 不用 TTS/付费/外部素材；我们的响度规则 |\n| §2 清晰带 | 清晰带 36–45%，最大模糊 12–18 px | 两级移轴：4 px / 12 px，清晰带约 46% | 与上游一致，数值取区间内 |\n| §11 密度 | 清晰带内 100–250 件、约 20 种 | 样片 85 张卡片（15 棵树各算两片）、12 种 | 样片只有 15 秒，已在 STYLE.md §11 写明差距 |\n",
+    "DEMO.md": "# DEMO — 手工立体纸艺 Papercraft Pop-up（draft）\n只是例子；换片子时换世界、配色、纸片种类和镜头路径，**不变的是材质与运动法则**（见 STYLE.md）。不要复用它的水循环题材。\n\n- **test.mp4**（1920×1080，30 fps，15.0 s，H.264 yuv420p bt709 tv，自写合成音效 + 和弦垫底，−14 LUFS；公开站再剥掉音轨）= 「雨，是从哪来的？」水循环小科普，无旁白：\n  1. 0–1.4 s 一页平的印刷：海、沙滩、陆地三层纸从屏幕两侧滑到位，字幕纸卡翻起。\n  2. 1.4–3.4 s 镜头从高处缓缓压低，山、房子、树、灌木、石头按「最近的先起」立起（每张 0.24 s 槽里滑出 + 绕折痕立起，过冲 9%，余颤）。\n  3. 3.7–6.6 s 镜头平移到海：浪牌、帆船、太阳依次立起，「太阳一晒」，水汽条升起。\n  4. 6.8–9.5 s 水汽折倒，云在海上立起，随镜头一起飘向山。\n  5. 9.8–12 s 雨滴从云后落出，落地拍平；水纸条从山脚沿河一路铺到海。\n  6. 12.3–15 s 镜头拉远，「水就这样，一圈一圈地转」。\n- **test.jpg**：四宫格（2.6 s 山房树正在立起 / 5.0 s 海上立起 / 10.9 s 雨落 / 14.9 s 拉远）。\n- **styleframe.jpg**：10.9 s 整帧（云、雨、房子、树、移轴虚化、字幕纸卡）。\n\n## 一键重渲\n```bash\ncd demo && bash build.sh /tmp/papercraft_out      # 约 4 分钟；输出 test.mp4 + verify.txt\n```\n文件：`scene.html`（画布页）、`popup.js`（相机投影、纸片、地面、阴影、移轴、字幕；状态全是时间 t 的纯函数，随机种子固定）、`render.py`（Playwright 逐帧 + ffmpeg）、`sfx.py`（numpy 合成音效）、`verify_motion.py`（ffprobe 与运动检查）、`kickoff.md / shots.md / checklist.md`（按动画导演规则写的开工卡、分镜卡、自检清单）、`FONTS.md`、`LICENSE-upstream-papercraft.txt`。\n注意：公开站只同步 .js/.html/.sh/.md/.json，`.py` 不在同步白名单里，完整可运行版本以本地库 `demo/` 为准。\n\n## 与上游的关系\n这是对 https://github.com/xikhar/papercraft（MIT）所教方法的**重新实现**，不是它的代码：上游用 three.js 做真 3D；本样片用 Canvas 2D 伪 3D，所以没有真阴影贴图、没有插接遮挡、没有会走路的纸偶。想要完整效果，直接装上游 skill（`npx skills add xikhar/papercraft`）。\n"
+   },
+   "demo_files": [
+    "FONTS.md",
+    "LICENSE-upstream-papercraft.txt",
+    "build.sh",
+    "checklist.md",
+    "kickoff.md",
+    "popup.js",
+    "render.py",
+    "scene.html",
+    "sfx.py",
+    "shots.md",
+    "verify-report.txt",
+    "verify_motion.py"
+   ]
+  },
+  {
    "slug": "pixel-rpg-25d-explainer",
    "en": "Pixel RPG 2.5D Explainer",
    "cn": "像素RPG 2.5D 科普",
@@ -270,5 +318,5 @@
    ]
   }
  ],
- "built": "2026-11-12 17:23:20"
+ "built": "2026-11-29 02:25:56"
 }
