@@ -1,0 +1,25 @@
+{
+ "slug": "papercraft-popup",
+ "en": "Papercraft Pop-up",
+ "cn": "手工立体纸艺",
+ "based_on": "Papercraft skill by Shikhar (https://github.com/xikhar/papercraft, MIT License, Copyright (c) 2026 Shikhar, v0.7.0)",
+ "borrows": [
+  "everything is a flat printed sheet with thickness; form only from cutting, folding, layering and slotting (crossed cards for round things)",
+  "dead matte paper, one low warm key from the side, soft shadows tinted by the world (never grey or black)",
+  "every print is a small layered collage: 3-5 inks, 3+ value steps, lit-side lip + short soft shadow per layer, thin dark cut edge",
+  "macro long lens looking 40-55 degrees down, printed ground past every edge, one sharp band with tilt-shift blur above and below, big blurred pieces on the bottom edge",
+  "paper moves only by rotating about creases: rise with 8-15% overshoot and a 2-3 cycle quiver, still by about 1 s, nearest card first, staggered",
+  "soft, warm, sparse paper sounds (band-limited noise flaps); the world is dressed with a few kinds of paper life"
+ ],
+ "size": "1920x1080",
+ "test_size": "1920x1080",
+ "fps": 30,
+ "library_version": "n/a (own adaptation of an MIT project; engine rewritten in Canvas 2D, no code or art copied)",
+ "created": "2026-11-29",
+ "status": "draft",
+ "line": "A pop-up storybook: flat printed cardstock pages rise on hinges with a springy overshoot, cast soft warm shadows, and are seen through a tilt-shift macro lens looking down into the paper world.",
+ "line_cn": "一本立起来的立体书：印好的卡纸片绕折痕弹起、过冲、余颤，落下暖色软影，用移轴微缩镜头从斜上方看进整个纸世界。",
+ "source": "https://github.com/xikhar/papercraft — MIT License, Copyright (c) 2026 Shikhar (skill v0.7.0). Only the method and numbers were studied; demo/ is our own Canvas 2D code, our own paper prints, palette and synthesised sound. Nothing from the upstream repo's code, gallery images or sounds is copied. The upstream LICENSE is kept as demo/LICENSE-upstream-papercraft.txt.",
+ "license": "Upstream: MIT (Copyright (c) 2026 Shikhar). Our demo code and prints: own work. Fonts: Noto Sans CJK SC (SIL OFL 1.1), see demo/FONTS.md.",
+ "audio": "self-synthesised with numpy (soft paper flaps, chord pad, pentatonic plinks); no external music, no TTS. The public site strips the audio track."
+}

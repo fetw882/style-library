@@ -73,7 +73,7 @@ async function main() {
     await page.goto(base + "/index.html", { waitUntil: "domcontentloaded", timeout: 30000 });
     await page.waitForFunction(() => {
       try {
-        return document.querySelectorAll("[data-off]").length === 99 && (document.querySelector("#status")?.textContent || "").includes("共 99 条");
+        return document.querySelectorAll("[data-off]").length === 99 && document.querySelectorAll("[data-own]").length === 1 && (document.querySelector("#status")?.textContent || "").includes("共 100 条");
       } catch (err) {
         return false;
       }
@@ -87,7 +87,8 @@ async function main() {
       const kinds = [...document.querySelectorAll("#kind option")].map((opt) => opt.value);
       return {
         mine: document.querySelectorAll("[data-mine]").length,
-        shown: document.querySelectorAll(".grid [data-off], .grid [data-ext]").length,
+        own: document.querySelectorAll("[data-own]").length,
+        shown: document.querySelectorAll(".grid [data-own], .grid [data-off], .grid [data-ext]").length,
         status: document.querySelector("#status")?.textContent || "",
         kindChips: document.querySelectorAll("#kinds .tab").length,
         kindCount: document.querySelectorAll("#kind option").length,
@@ -106,6 +107,7 @@ async function main() {
         en: document.querySelectorAll(".grid .en").length,
         total: all.length,
         off: all.filter((item) => item.source === "off").length,
+        own: all.filter((item) => item.source === "own").length,
         ext: all.filter((item) => item.source === "ext").length,
         authors: authors.length,
         hasContributors: authors.includes("2nd1st") && authors.includes("EianLu"),
@@ -114,10 +116,24 @@ async function main() {
       };
     });
     report.logic.push(["private-cards-hidden", counts.mine === 0, counts.mine]);
-    report.logic.push(["catalog-99", counts.total === 99 && counts.off === 99 && counts.ext === 0, counts]);
-    report.logic.push(["all-on-one-page", counts.status.includes("共 99 条") && !counts.status.includes("页") && counts.shown === 99 && counts.pagerButtons === 0 && counts.gridVideos === 0 && counts.extCards === 0 && counts.kindChips === 16, counts]);
+    report.logic.push(["catalog-99-plus-own", counts.total === 100 && counts.off === 99 && counts.own === 1 && counts.ext === 0, counts]);
+    report.logic.push(["all-on-one-page", counts.status.includes("共 100 条") && !counts.status.includes("页") && counts.shown === 100 && counts.pagerButtons === 0 && counts.gridVideos === 0 && counts.extCards === 0 && counts.kindChips === 16 && counts.own === 1, counts]);
     report.logic.push(["client-filters", counts.hasPaint && counts.hasMotion === false && counts.kindCount === 16 && counts.sourceGone && counts.disclaimer]);
     report.logic.push(["first-screen-client", counts.banned.length === 0 && counts.lead === "看样片，选画面。" && counts.detailsOpen === false && counts.en === 0, counts.banned]);
+    const ownCard = await page.evaluate(() => {
+      const card = document.querySelector("[data-own=\"papercraft-popup\"]");
+      const img = card && card.querySelector("img");
+      const off = document.querySelector("[data-off=\"papercraft-popup\"]");
+      return {
+        present: !!card,
+        title: card?.querySelector(".cn")?.textContent || "",
+        src: card?.querySelector(".src")?.textContent || "",
+        poster: img?.getAttribute("src") || "",
+        asOfficial: !!off,
+        firstSlug: document.querySelector(".grid [data-own], .grid [data-off]")?.getAttribute("data-own") || document.querySelector(".grid [data-own], .grid [data-off]")?.getAttribute("data-off") || "",
+      };
+    });
+    report.logic.push(["own-card-visible", ownCard.present && ownCard.title.includes("手工立体纸艺") && ownCard.title.includes("自有风格") && ownCard.src.includes("xikhar/papercraft") && ownCard.src.includes("MIT") && ownCard.poster.includes("papercraft-popup/test.jpg") && ownCard.asOfficial === false && ownCard.firstSlug === "papercraft-popup", ownCard]);
     report.logic.push(["no-offnote", counts.offNote === false]);
     report.logic.push(["no-credit-box", counts.creditBox === false]);
     report.logic.push(["no-credit-links", counts.creditLinks === 0, counts.creditLinks]);
@@ -133,6 +149,12 @@ async function main() {
         if (links.length) found.push(`${label} ${links[0].getAttribute("href")}`);
       };
       (LIB.styles || []).forEach((item) => take(`mine:${item.slug}`, cardMine(item)));
+      if (typeof cardOwn === "function") {
+        ownStyles().forEach((item) => {
+          take(`own-card:${item.slug}`, cardOwn(item));
+          take(`own-player:${item.slug}`, ownPlayer(item));
+        });
+      }
       (OFF || []).forEach((item) => {
         take(`off-card:${item.slug}`, cardOff(item));
         take(`off-player:${item.slug}`, officialPlayer(item));
@@ -169,9 +191,9 @@ async function main() {
     const hidden = ["anatomy-iso-object", "brand-title-opener", "cartoon-facts", "film-direct-engrave", "light-dot-particles", "paper-checklist-explainer", "pixel-rpg-25d-explainer"];
     coverage.hiddenInHtml = hidden.filter((slug) => pageHtml.includes(slug));
     report.logic.push(["private-absent-html", coverage.hiddenInHtml.length === 0, coverage.hiddenInHtml]);
-    report.logic.push(["private-absent-snapshot", coverage.snapSlugs.length === 0, coverage.snapSlugs]);
+    report.logic.push(["own-only-in-snapshot", coverage.snapSlugs.length === 1 && coverage.snapSlugs[0] === "papercraft-popup", coverage.snapSlugs]);
     report.logic.push(["private-absent-dom", coverage.mineDom === 0, coverage.mineDom]);
-    report.logic.push(["all-official-visible", coverage.total === 99 && coverage.seen === 99 && coverage.shown === 99 && coverage.missing.length === 0 && coverage.pagerButtons === 0 && coverage.extDom === 0, coverage]);
+    report.logic.push(["all-official-visible", coverage.total === 100 && coverage.seen === 100 && coverage.shown === 100 && coverage.missing.length === 0 && coverage.pagerButtons === 0 && coverage.extDom === 0, coverage]);
     report.logic.push(["category-complete", coverage.paint.length === 5 && coverage.paintShown.length === 5 && coverage.paintStatus.includes("共 5 条") && !coverage.paintStatus.includes("页"), coverage]);
     report.logic.push(["no-private-fetch", privateFetches.length === 0, privateFetches]);
     report.logic.push(["no-external-fetch", externalFetches.length === 0, externalFetches]);
@@ -252,7 +274,7 @@ async function main() {
         offCount: allEntries().filter((item) => item.source === "off").length,
       };
     });
-    report.logic.push(["fit-brand-public-only", groups.brand.every((slug) => !/anatomy-iso-object|brand-title-opener|cartoon-facts|film-direct-engrave|light-dot-particles|paper-checklist|pixel-rpg-25d/.test(slug)), groups.brand.slice(0, 6)]);
+    report.logic.push(["fit-brand-public-only", groups.brand.every((slug) => !/anatomy-iso-object|brand-title-opener|cartoon-facts|film-direct-engrave|light-dot-particles|paper-checklist|pixel-rpg-25d/.test(slug)) && !groups.brand.includes("papercraft-popup"), groups.brand.slice(0, 6)]);
     report.logic.push(["search-slug", groups.found.length === 1 && groups.found[0] === "caption-news", groups.found]);
     report.logic.push(["official-count-99", groups.offCount === 99, groups.offCount]);
     report.logic.push(["official-new-first", groups.first === "colored-pencil" && JSON.stringify(groups.rows) === JSON.stringify(groups.ordered), groups]);
@@ -293,6 +315,56 @@ async function main() {
     const restored = await page.$eval("#off-player", (video) => video.getAttribute("src") || "");
     report.logic.push(["dataviz-src-restored", restored.includes("/dataviz.mp4"), restored]);
     await page.click("#pan .x");
+
+    const ownOpened = await page.evaluate(() => {
+      closeD();
+      setView({ tab: "all", kind: "", q: "", fit: "" });
+      const card = document.querySelector('[data-own="papercraft-popup"]');
+      if (!card) return { ok: false, reason: "no-card" };
+      card.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      return { ok: !!document.querySelector("#own-player"), reason: document.querySelector("#dlg")?.className || "" };
+    });
+    if (!ownOpened.ok) await page.evaluate(() => openOwn("papercraft-popup"));
+    await page.waitForSelector("#own-player");
+    report.logic.push(["own-card-opens", ownOpened.ok === true, ownOpened]);
+    const ownPlay = await page.evaluate(() => {
+      const video = document.querySelector("#own-player");
+      const list = (video.getAttribute("controlsList") || "").toLowerCase();
+      const menu = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+      const allowed = video.dispatchEvent(menu);
+      const text = document.querySelector("#pan")?.innerText || "";
+      return {
+        src: video.getAttribute("src") || "",
+        poster: video.getAttribute("poster") || "",
+        controls: video.hasAttribute("controls"),
+        nodownload: list.includes("nodownload"),
+        noremote: list.includes("noremoteplayback"),
+        pip: video.disablePictureInPicture === true,
+        prevented: allowed === false,
+        textHasUrl: /https?:\/\//.test(text),
+        credit: text,
+        title: document.querySelector("#pan h2")?.textContent || "",
+        downloadEntry: !!document.querySelector("#pan a[download], #pan a[href^='http']"),
+      };
+    });
+    report.logic.push(["own-src", ownPlay.src.includes("papercraft-popup/test.mp4") && ownPlay.poster.includes("papercraft-popup/test.jpg"), ownPlay]);
+    report.logic.push(["own-video-lock", ownPlay.controls && ownPlay.nodownload && ownPlay.noremote && ownPlay.pip && ownPlay.prevented && !ownPlay.textHasUrl && !ownPlay.downloadEntry, ownPlay]);
+    report.logic.push(["own-credit", ownPlay.title.includes("手工立体纸艺") && ownPlay.title.includes("自有风格") && ownPlay.credit.includes("不是官方样片") && ownPlay.credit.includes("xikhar/papercraft") && ownPlay.credit.includes("MIT") && !/github\.com/.test(ownPlay.credit), ownPlay.credit.slice(0, 200)]);
+    try {
+      await page.waitForFunction(() => document.querySelector("#own-player")?.readyState >= 1, { timeout: 8000 });
+      await page.evaluate(() => {
+        const video = document.querySelector("#own-player");
+        video.currentTime = Math.min(0.4, (video.duration || 1) / 2);
+      });
+      await page.waitForFunction(() => document.querySelector("#own-player")?.currentTime > 0.05, { timeout: 4000 });
+      report.logic.push(["own-seek", true]);
+    } catch (err) {
+      report.network.push(["own-seek-or-decode", String(err).split("\n")[0]]);
+      report.logic.push(["own-seek", false, "see network"]);
+    }
+    await page.click("#pan .x");
+    const ownClosed = await page.evaluate(() => [...document.querySelectorAll("#pan video")].map((v) => v.getAttribute("src")));
+    report.logic.push(["own-close-unloads-src", ownClosed.every((src) => !src), ownClosed]);
 
     const catalog = JSON.parse(await readFile(path.join(root, "external/awesome-opus5-5-videos/catalog.json"), "utf8"));
     const externalLeak = await page.evaluate((slugs) => {
@@ -340,7 +412,7 @@ async function main() {
 
     await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
     await page.goto(base + "/private.html", { waitUntil: "domcontentloaded", timeout: 30000 });
-    await page.waitForFunction(() => document.querySelectorAll("[data-slug]").length === 7, { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelectorAll("[data-slug]").length === 8, { timeout: 15000 });
     const mine = await page.evaluate(() => ({
       cards: document.querySelectorAll("[data-slug]").length,
       status: document.querySelector("#status")?.textContent || "",
@@ -350,7 +422,9 @@ async function main() {
       approved: [...document.querySelectorAll(".pill")].filter((el) => el.textContent === "已认可").length,
       videos: document.querySelectorAll("#grid video").length,
     }));
-    report.logic.push(["private-page-7", mine.cards === 7 && mine.status === "共 7 条" && mine.draft === 3 && mine.approved === 4 && mine.videos === 0 && mine.anchors === 0 && /noindex/.test(mine.robots), mine]);
+    report.logic.push(["private-page-8", mine.cards === 8 && mine.status === "共 8 条" && mine.draft === 4 && mine.approved === 4 && mine.videos === 0 && mine.anchors === 0 && /noindex/.test(mine.robots), mine]);
+    const privateOwn = await page.evaluate(() => !!document.querySelector('[data-slug="papercraft-popup"]'));
+    report.logic.push(["private-keeps-papercraft", privateOwn === true, privateOwn]);
     await page.screenshot({ path: path.join(outDir, "private-desktop-1280.png") });
     report.shots.push("private-desktop-1280.png");
     await page.click('[data-slug="anatomy-iso-object"]');
