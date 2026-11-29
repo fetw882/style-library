@@ -413,7 +413,7 @@ class BundleTests(unittest.TestCase):
             personal = json.loads(archive.extractfile("my-styles-publisher/card-info/library-overlays.json").read().decode("utf-8"))
             self.assertEqual(len(briefs["items"]), 285)
             self.assertEqual(len(official["items"]), 66)
-            self.assertEqual(len(personal["items"]), 5)
+            self.assertEqual(len(personal["items"]), 6)
             self.assertEqual(
                 archive.extractfile("my-styles-publisher/card-info/official-overlays.json").read(),
                 (ROOT / "official-overlays.json").read_bytes(),
@@ -521,7 +521,7 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(statuses["cartoon-facts"], "draft")
         self.assertEqual(statuses["light-dot-particles"], "draft")
         nums = [item["num"] for item in json.loads((pages / "official.json").read_text(encoding="utf-8"))]
-        self.assertEqual((len(nums), nums[0], nums[-1]), (66, "63", "77"))
+        self.assertEqual((len(nums), nums[0], nums[-1]), (99, "01", "99"))
 
 
 class PublicSnapshotTests(unittest.TestCase):
@@ -531,21 +531,28 @@ class PublicSnapshotTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("style_public_snapshot", BUILD)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        public = module.public_library()
-        self.assertEqual(public, {"hash": "", "count": 0, "styles": []})
+        self.assertEqual(module.public_library(), {"hash": "", "count": 0, "styles": []})
+        self.assertEqual(module.CLIENT_OWN_SLUGS, frozenset({"papercraft-popup"}))
         library = json.loads((ROOT / "library.json").read_text(encoding="utf-8"))
-        self.assertGreaterEqual(len(library["styles"]), 7)
+        self.assertGreaterEqual(len(library["styles"]), 8)
+        public = module.public_library(library)
+        self.assertEqual([item["slug"] for item in public["styles"]], ["papercraft-popup"])
+        self.assertEqual(public["count"], 1)
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         gallery = module.embedded_gallery(html)
         self.assertEqual(len(gallery["categories"]), 15)
         for item in library["styles"]:
-            self.assertNotIn(item["slug"], html)
+            if item["slug"] in module.CLIENT_OWN_SLUGS:
+                self.assertIn(item["slug"], html)
+            else:
+                self.assertNotIn(item["slug"], html)
         snapshot = json.loads(
             re.search(r'<script id="snapshot" type="application/json">(.*?)</script>', html, re.S)
             .group(1)
             .replace("<\\/", "</")
         )
-        self.assertEqual(snapshot["library"]["styles"], [])
+        self.assertEqual([item["slug"] for item in snapshot["library"]["styles"]], ["papercraft-popup"])
+        self.assertEqual(snapshot["library"]["count"], 1)
         self.assertEqual(len(snapshot["official"]), 99)
 
 

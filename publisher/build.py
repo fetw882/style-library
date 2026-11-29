@@ -101,9 +101,24 @@ def official():
     return rows
 
 
-def public_library():
-    """Personal styles stay in library.json. The public page snapshot does not carry them."""
-    return {"hash": "", "count": 0, "styles": []}
+# The client picker (index.html) stays official-only, except this allowlist.
+CLIENT_OWN_SLUGS = frozenset({"papercraft-popup"})
+CLIENT_OWN_FIELDS = (
+    "slug", "en", "cn", "line", "line_cn", "poster", "video", "styleframe",
+    "based_on", "source", "license",
+)
+
+
+def public_library(full=None):
+    """Personal styles stay in library.json. The public snapshot only embeds
+    CLIENT_OWN_SLUGS (currently papercraft-popup); every other personal style
+    stays off the client picker and is shown on private.html."""
+    styles = (full or {}).get("styles") or []
+    chosen = []
+    for item in styles:
+        if item.get("slug") in CLIENT_OWN_SLUGS:
+            chosen.append({key: item[key] for key in CLIENT_OWN_FIELDS if key in item})
+    return {"hash": (full or {}).get("hash") or "", "count": len(chosen), "styles": chosen}
 
 
 def embedded_gallery(html):
@@ -143,7 +158,7 @@ def main():
     with open(official_path, "w", encoding="utf-8") as handle:
         json.dump(off, handle, ensure_ascii=False, indent=1)
         handle.write("\n")
-    public = {"library": public_library(), "official": off}
+    public = {"library": public_library(data), "official": off}
     gallery = embedded_gallery(html)
     if gallery:
         public["official_gallery"] = gallery
