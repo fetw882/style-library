@@ -158,6 +158,22 @@
     "https://www.youtube.com/watch?v=MroF1XmHOZw"
    ],
    "rights_note": "Ifverse 原片仅作改编参考，库内不含其视频或帧；BGM We Never 无授权证明，公开试片静音；字体 Fusion Pixel 为 OFL"
+  },
+  "brand-title-opener": {
+   "summary_status": "missing",
+   "summary_missing": "覆盖层尚未单独核实画面说明",
+   "visual_techniques": [],
+   "tech_stack_status": "unknown",
+   "tech_stack_evidence": "覆盖层未核实渲染器，不在这里填写技术栈",
+   "rights_note": "保留approved/draft，不复制私有或付费引擎正文/源码；来源链接不等于素材可复用授权"
+  },
+  "papercraft-popup": {
+   "summary_status": "missing",
+   "summary_missing": "覆盖层尚未单独核实画面说明",
+   "visual_techniques": [],
+   "tech_stack_status": "unknown",
+   "tech_stack_evidence": "覆盖层未核实渲染器，不在这里填写技术栈",
+   "rights_note": "保留approved/draft，不复制私有或付费引擎正文/源码；来源链接不等于素材可复用授权"
   }
  }
 }
