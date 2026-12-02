@@ -411,9 +411,17 @@ class PublishSafeTests(unittest.TestCase):
 
 class BundleTests(unittest.TestCase):
     def test_migration_bundle_matches_publisher_sources(self):
-        subprocess.check_call(["bash", str(ROOT / "publisher" / "pack_migration.sh")], cwd=ROOT)
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: shutil.rmtree(tmp, ignore_errors=True))
+        bundle = tmp / "migration-bundle.tgz"
+        tracked = ROOT / "publisher" / "migration-bundle.tgz"
+        before = tracked.read_bytes()
+        subprocess.check_call(
+            ["bash", str(ROOT / "publisher" / "pack_migration.sh"), str(bundle)],
+            cwd=ROOT,
+        )
+        self.assertEqual(tracked.read_bytes(), before)
         import tarfile
-        bundle = ROOT / "publisher" / "migration-bundle.tgz"
         with tarfile.open(bundle) as archive:
             names = set(archive.getnames())
             self.assertIn("my-styles-publisher/build.py", names)

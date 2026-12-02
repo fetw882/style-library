@@ -17,6 +17,8 @@ cp "$root/external/awesome-opus5-5-videos/title-briefs.json" "$dest/card-info/ti
   sha256sum build.py publish.sh publish-watch.sh watch.sh start.sh index.html MIGRATION.md \
     card-info/official-overlays.json card-info/library-overlays.json card-info/title-briefs.json > SHA256SUMS
 )
-tar -C "$stage" -czf "$root/publisher/migration-bundle.tgz" my-styles-publisher
+out="${1:-$root/publisher/migration-bundle.tgz}"
+mkdir -p "$(dirname "$out")"
+tar -C "$stage" -czf "$out" my-styles-publisher
 rm -rf "$stage"
-echo "wrote $root/publisher/migration-bundle.tgz"
+echo "wrote $out"

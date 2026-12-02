@@ -30,6 +30,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
       - name: Test sync rules
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
         run: python3 scripts/test_sync_awesome_opus.py && python3 publisher/test_publish_safe.py
 
       - name: Sync when upstream main moves
@@ -41,7 +43,7 @@ jobs:
       - name: Commit only if the external catalog changed
         run: |
           set -eu
-          if [ -z "$(git status --porcelain)" ]; then
+          if [ -z "$(git status --porcelain -- external/awesome-opus5-5-videos)" ]; then
             echo "Upstream unchanged. Not committing."
             exit 0
           fi
@@ -51,6 +53,10 @@ jobs:
             echo "Refusing to commit paths outside the external catalog:"
             echo "$bad"
             exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo "Upstream unchanged. Not committing."
+            exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
