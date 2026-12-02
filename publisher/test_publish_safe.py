@@ -38,6 +38,12 @@ def clock():
     return datetime(2026, 11, 8, 9, 2, tzinfo=SHANGHAI)
 
 
+def pin_git_identity(repo: Path) -> None:
+    """Local identity so fixture commits do not read the runner's global git config."""
+    subprocess.check_call(["git", "-C", str(repo), "config", "user.name", "tester"])
+    subprocess.check_call(["git", "-C", str(repo), "config", "user.email", "tester@example.com"])
+
+
 class FakeUpstream:
     def __init__(self, videos, sha):
         self.videos = videos
@@ -114,6 +120,7 @@ class PublishSafeTests(unittest.TestCase):
         (self.pages / "official.json").write_text("[]\n", encoding="utf-8")
         (self.pages / ".nojekyll").write_text("", encoding="utf-8")
         self.git(self.pages, "init", "-b", "main")
+        pin_git_identity(self.pages)
         self.git(self.pages, "add", "-A")
         self.git(self.pages, "-c", "user.name=tester", "-c", "user.email=tester@example.com", "commit", "-qm", "base")
         self.base = self.git(self.pages, "rev-parse", "HEAD").strip()
@@ -123,7 +130,12 @@ class PublishSafeTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def git(self, repo, *args):
-        return subprocess.check_output(["git", "-C", str(repo), *args], text=True)
+        env = os.environ.copy()
+        env.setdefault("GIT_AUTHOR_NAME", "tester")
+        env.setdefault("GIT_AUTHOR_EMAIL", "tester@example.com")
+        env.setdefault("GIT_COMMITTER_NAME", "tester")
+        env.setdefault("GIT_COMMITTER_EMAIL", "tester@example.com")
+        return subprocess.check_output(["git", "-C", str(repo), *args], text=True, env=env)
 
     def write_style(self, slug, status, line):
         folder = self.source / slug
@@ -314,6 +326,7 @@ class PublishSafeTests(unittest.TestCase):
         }
         bare = self.root / "bare.git"
         subprocess.check_call(["git", "init", "--bare", "-b", "main", str(bare)])
+        pin_git_identity(bare)
         self.git(self.pages, "remote", "add", "origin", str(bare))
         self.git(self.pages, "push", "-q", "origin", "HEAD:main")
         remote_before = subprocess.check_output(["git", "--git-dir", str(bare), "rev-parse", "main"], text=True).strip()
@@ -384,6 +397,7 @@ class PublishSafeTests(unittest.TestCase):
         self.assertIn('"${1:-}" = "--force"', script)
         bare = self.root / "bare.git"
         subprocess.check_call(["git", "init", "--bare", "-b", "main", str(bare)])
+        pin_git_identity(bare)
         self.git(self.pages, "remote", "add", "origin", str(bare))
         result = self.run_publish(push="1")
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
@@ -483,6 +497,7 @@ class BundleTests(unittest.TestCase):
         (pages / "library.json").write_text("{}\n", encoding="utf-8")
         (pages / "official.json").write_text("[]\n", encoding="utf-8")
         subprocess.check_call(["git", "-C", str(pages), "init", "-b", "main"], stdout=subprocess.DEVNULL)
+        pin_git_identity(pages)
         subprocess.check_call(["git", "-C", str(pages), "add", "-A"])
         subprocess.check_call(["git", "-C", str(pages), "-c", "user.name=tester", "-c", "user.email=tester@example.com", "commit", "-qm", "base"])
         env = os.environ.copy()
