@@ -412,8 +412,8 @@ class BundleTests(unittest.TestCase):
             official = json.loads(archive.extractfile("my-styles-publisher/card-info/official-overlays.json").read().decode("utf-8"))
             personal = json.loads(archive.extractfile("my-styles-publisher/card-info/library-overlays.json").read().decode("utf-8"))
             self.assertEqual(len(briefs["items"]), 285)
-            self.assertEqual(len(official["items"]), 66)
-            self.assertEqual(len(personal["items"]), 6)
+            self.assertEqual(len(official["items"]), 99)
+            self.assertEqual(len(personal["items"]), 8)
             self.assertEqual(
                 archive.extractfile("my-styles-publisher/card-info/official-overlays.json").read(),
                 (ROOT / "official-overlays.json").read_bytes(),
@@ -433,7 +433,7 @@ class BundleTests(unittest.TestCase):
             page = archive.extractfile("my-styles-publisher/index.html").read().decode("utf-8")
             script = archive.extractfile("my-styles-publisher/publish.sh").read().decode("utf-8")
         self.assertIn('data-t="ext"', page)
-        self.assertIn("播放预览", page)
+        self.assertIn("播放重制", page)
         self.assertIn("打开原站观看", page)
         self.assertIn('loading="lazy"', page)
         self.assertIn("payload_files", script)

@@ -26,8 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 COMMIT = "92aee2f586ac0715cb3cbcb6384834f98a33383d"
 MIT = "MIT License\n\nCopyright (c) 2026 yihui-dev\nPermission is hereby granted.\n"
 README = "# Awesome\n\n## Credits\n\nEvery video and prompt belongs to its creator, linked from each entry.\n"
-LIBRARY_SHA = "d9cb6ee2e6b546b81903204fe0c62694168aef0fda2a8f52eeec2e6f5b2c09c0"
-OFFICIAL_SHA = "50ee34f6e3c3805e15edf6c64024205397deed1400cf390f66335607181eab47"
+LIBRARY_SHA = "cffd9fa734c14d116b17b7255b1119c8b6b7d162e4e0a8d649d955710bcc8184"
+OFFICIAL_SHA = "f67cc8eedecaac122a0667fdcbbcf05939eb181f8999e6f12262b39b9b807367"
 
 
 def clock():
@@ -367,7 +367,7 @@ class RepoTests(unittest.TestCase):
         self.assertEqual([item["slug"] for item in official], list(off["items"]))
         self.assertEqual([item["num"] for item in official], [json.loads((ROOT / "official.json").read_text(encoding="utf-8"))[i]["num"] for i in range(len(official))])
         unknown = [slug for slug, item in off["items"].items() if item["tech_stack_status"] == "unknown"]
-        self.assertEqual(len(unknown), 21)
+        self.assertEqual(len(unknown), 54)
         self.assertIn("caption-news", unknown)
         self.assertEqual(off["items"]["lowpoly-island"]["tech_stack"], ["Three.js"])
         self.assertNotIn("Three.js", off["items"]["caption-news"].get("tech_stack", []))
@@ -378,17 +378,24 @@ class RepoTests(unittest.TestCase):
             {item["slug"]: item["status"] for item in library["styles"]},
             {
                 "anatomy-iso-object": "draft",
+                "brand-title-opener": "approved",
                 "cartoon-facts": "draft",
                 "film-direct-engrave": "approved",
                 "light-dot-particles": "draft",
                 "paper-checklist-explainer": "approved",
+                "papercraft-popup": "draft",
+                "pixel-rpg-25d-explainer": "approved",
             },
         )
         self.assertEqual(set(mine["items"]), {item["slug"] for item in library["styles"]})
         self.assertEqual(mine["items"]["paper-checklist-explainer"]["tech_stack_status"], "unknown")
+        self.assertEqual(mine["items"]["brand-title-opener"]["tech_stack_status"], "unknown")
+        self.assertEqual(mine["items"]["papercraft-popup"]["tech_stack_status"], "unknown")
+        self.assertNotIn("tech_stack", mine["items"]["brand-title-opener"])
+        self.assertNotIn("tech_stack", mine["items"]["papercraft-popup"])
         self.assertIn("Canvas 2D", mine["items"]["film-direct-engrave"]["tech_stack"])
-        self.assertEqual(len(off["items"]), 66)
-        self.assertEqual(len(mine["items"]), 5)
+        self.assertEqual(len(off["items"]), 99)
+        self.assertEqual(len(mine["items"]), 8)
         briefs = json.loads((ROOT / "external" / "awesome-opus5-5-videos" / "title-briefs.json").read_text(encoding="utf-8"))
         catalog = json.loads((ROOT / "external" / "awesome-opus5-5-videos" / "catalog.json").read_text(encoding="utf-8"))
         titled = [item for item in catalog["items"] if item.get("title")]
@@ -432,20 +439,11 @@ class RepoTests(unittest.TestCase):
         self.assertIsNotNone(match)
         snapshot = json.loads(match.group(1).replace("<\\/", "</"))
         styles = snapshot["library"]["styles"]
-        self.assertEqual(len(styles), 5)
-        self.assertEqual(
-            {item["slug"]: item["status"] for item in styles},
-            {
-                "anatomy-iso-object": "draft",
-                "cartoon-facts": "draft",
-                "film-direct-engrave": "approved",
-                "light-dot-particles": "draft",
-                "paper-checklist-explainer": "approved",
-            },
-        )
+        self.assertEqual([item["slug"] for item in styles], ["papercraft-popup"])
+        self.assertEqual(snapshot["library"]["count"], 1)
         official = snapshot["official"]
         on_disk = json.loads((ROOT / "official.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(official), 66)
+        self.assertEqual(len(official), 99)
         self.assertEqual([item["num"] for item in official], [item["num"] for item in on_disk])
 
     def test_seeded_catalog_when_present(self):

@@ -174,165 +174,6 @@
       "rendering_note": "未提供明确渲染器",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
-    "satellite-briefing": {
-      "summary_cn": "真实卫星影像上叠加克制的测量线，镜头从高空一路放大到地面。适合地理变化、城市发展和空间调查。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "多层影像连续变焦",
-        "坐标测量",
-        "时间扫描"
-      ],
-      "tech_stack": [
-        "WebGL2"
-      ],
-      "tech_stack_status": "verified",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
-      "framework_note": "未提供明确框架名称",
-      "style_media_tools": [
-        "FFmpeg"
-      ],
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
-    "briefing-board": {
-      "summary_cn": "真实照片、磁贴和手写线条落在有窗光的白板上，镜头沿关系移动。适合工程解释、方案比较和复杂因果梳理。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "白板材质",
-        "照片剪贴",
-        "引线运镜",
-        "全板揭示"
-      ],
-      "tech_stack_status": "unknown",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "该风格说明未给出具体渲染器或框架",
-      "framework_note": "未提供明确框架名称",
-      "rendering_note": "未提供明确渲染器",
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
-    "lidar-survey": {
-      "summary_cn": "真实激光点云在暗处浮现，扫描经过后变成可测量的地表。适合地形、考古、测绘和建筑空间。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "点云",
-        "扫描剖切",
-        "点面转换"
-      ],
-      "tech_stack": [
-        "WebGL"
-      ],
-      "tech_stack_status": "verified",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
-      "framework_note": "未提供明确框架名称",
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
-    "white-model": {
-      "summary_cn": "暗室里的白色城市模型不动，数据像投影光一样逐层照到建筑上。适合城市规划、空间数据和建设方案。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "白模",
-        "投影映射",
-        "景深",
-        "数据分层"
-      ],
-      "tech_stack": [
-        "WebGL"
-      ],
-      "tech_stack_status": "verified",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
-      "framework_note": "未提供明确框架名称",
-      "style_media_tools": [
-        "FFmpeg"
-      ],
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
-    "data-physical": {
-      "summary_cn": "把数字变成可数的片、块或硬币，像棚拍产品一样展示高低与差距。适合能源、经济、规模比较和统计解释。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "单位实物化",
-        "精确比例",
-        "堆叠",
-        "微距光影"
-      ],
-      "tech_stack": [
-        "WebGL"
-      ],
-      "tech_stack_status": "verified",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
-      "framework_note": "未提供明确框架名称",
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
-    "teardown": {
-      "summary_cn": "从真实工程资料重建产品，让零件沿装配轴依次拆开，镜头穿过内部。适合硬件介绍、结构科普和工程规格。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "爆炸拆解",
-        "引线标签",
-        "微距景深"
-      ],
-      "tech_stack": [
-        "Three.js",
-        "WebGL"
-      ],
-      "tech_stack_status": "verified",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
-    "microscope": {
-      "summary_cn": "从载玻片一路进入真实显微图像，倍率和标尺随着尺度切换。适合细胞、生物样本和微观科学。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "连续尺度变焦",
-        "焦平面扫描",
-        "真实标尺"
-      ],
-      "tech_stack_status": "unknown",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "该风格说明未给出具体渲染器或框架",
-      "framework_note": "未提供明确框架名称",
-      "rendering_note": "未提供明确渲染器",
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
-    "archive-lighttable": {
-      "summary_cn": "档案、底片和信件铺在冷光灯台上，放大镜落下时局部资料变得鲜活。适合博物馆、人物史和档案解读。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "背光灯台",
-        "放大镜",
-        "底片转正",
-        "局部视差"
-      ],
-      "tech_stack": [
-        "Canvas 2D",
-        "WebGL2"
-      ],
-      "tech_stack_status": "verified",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
-      "framework_note": "未提供明确框架名称",
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
     "crayon-book": {
       "summary_cn": "暖纸上蜡笔线条一笔笔出现，涂色越过轮廓，水彩又显出隐藏内容。适合儿童故事、自然观察和温柔的无对白叙事。",
       "summary_status": "verified",
@@ -372,29 +213,6 @@
       "framework_note": "未提供明确框架名称",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
-    "ink-wash": {
-      "summary_cn": "宣纸留白构成空间，浓淡墨迹和飞白随动作生长，节奏疏朗。适合山水、传统文化和诗性故事。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "没骨",
-        "渗墨",
-        "飞白",
-        "留白"
-      ],
-      "tech_stack": [
-        "WebGL"
-      ],
-      "tech_stack_status": "verified",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
-      "framework_note": "未提供明确框架名称",
-      "style_media_tools": [
-        "Playwright"
-      ],
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
     "impasto": {
       "summary_cn": "厚油彩像被画刀铺上画布，侧光照出隆起的颜料，主体轮廓保持清楚。适合街景、天气和强调情绪的短故事。",
       "summary_status": "verified",
@@ -413,6 +231,35 @@
       "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
       "tech_stack_evidence": "风格说明写明的框架或渲染 API",
       "framework_note": "未提供明确框架名称",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "urban-sketch": {
+      "summary_cn": "细钢笔线略有抖动，透明淡彩与轮廓轻轻错开，像旅行速写本。适合城市观察、旅途和日常人物故事。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "钢笔线",
+        "淡彩错位",
+        "纸边溶解"
+      ],
+      "tech_stack": [
+        "WebGL"
+      ],
+      "tech_stack_status": "verified",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "framework_note": "未提供明确框架名称",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "colored-pencil": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
     "one-line": {
@@ -454,25 +301,6 @@
       "framework_note": "未提供明确框架名称",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
-    "urban-sketch": {
-      "summary_cn": "细钢笔线略有抖动，透明淡彩与轮廓轻轻错开，像旅行速写本。适合城市观察、旅途和日常人物故事。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "钢笔线",
-        "淡彩错位",
-        "纸边溶解"
-      ],
-      "tech_stack": [
-        "WebGL"
-      ],
-      "tech_stack_status": "verified",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
-      "framework_note": "未提供明确框架名称",
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
     "chalkboard": {
       "summary_cn": "粉笔按笔顺写在真实黑板质感上，擦去误解后在原位写出答案。适合识字、词源、纠错和小课堂。",
       "summary_status": "verified",
@@ -491,6 +319,69 @@
       "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
       "tech_stack_evidence": "风格说明写明的框架或渲染 API",
       "framework_note": "未提供明确框架名称",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "sketchnote": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "stick-explainer": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "ipad-sketch": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "marker-paper": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "ink-wash": {
+      "summary_cn": "宣纸留白构成空间，浓淡墨迹和飞白随动作生长，节奏疏朗。适合山水、传统文化和诗性故事。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "没骨",
+        "渗墨",
+        "飞白",
+        "留白"
+      ],
+      "tech_stack": [
+        "WebGL"
+      ],
+      "tech_stack_status": "verified",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "framework_note": "未提供明确框架名称",
+      "style_media_tools": [
+        "Playwright"
+      ],
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
     "shadow-puppet": {
@@ -573,6 +464,38 @@
       "tech_stack_status": "verified",
       "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
       "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "stained-glass": {
+      "summary_cn": "铅条分隔彩色玻璃，阳光照到哪里，哪里才发亮并在地面留下色影。适合神话、寓言和分章节的故事。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "彩窗拼片",
+        "透射光",
+        "灰彩描绘",
+        "光束"
+      ],
+      "tech_stack": [
+        "WebGL",
+        "WebGL2",
+        "Canvas 2D"
+      ],
+      "tech_stack_status": "verified",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "framework_note": "未提供明确框架名称",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "gilded-illumination": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
     "risograph": {
@@ -695,6 +618,26 @@
       "rendering_note": "未提供明确渲染器",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
+    "pop-art": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "vintage-collage": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
     "swiss-motion": {
       "summary_cn": "网格、统一字体和一处信号色严格对齐，每个动作像印刷机一样准确。适合数字信息、品牌理念和条理清晰的短解释。",
       "summary_status": "verified",
@@ -751,50 +694,6 @@
       "framework_note": "未提供明确框架名称",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
-    "blueprint": {
-      "summary_cn": "白色技术线在蓝晒纸上按制图顺序画出，标注和剖面跟着结构运动。适合机械、建筑、发明和工作原理。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "蓝晒质感",
-        "工程线描",
-        "尺寸标注",
-        "排线"
-      ],
-      "tech_stack": [
-        "WebGL2",
-        "WebGL",
-        "Canvas 2D"
-      ],
-      "tech_stack_status": "verified",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
-      "framework_note": "未提供明确框架名称",
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
-    "stained-glass": {
-      "summary_cn": "铅条分隔彩色玻璃，阳光照到哪里，哪里才发亮并在地面留下色影。适合神话、寓言和分章节的故事。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "彩窗拼片",
-        "透射光",
-        "灰彩描绘",
-        "光束"
-      ],
-      "tech_stack": [
-        "WebGL",
-        "WebGL2",
-        "Canvas 2D"
-      ],
-      "tech_stack_status": "verified",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
-      "framework_note": "未提供明确框架名称",
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
     "pictogram-motion": {
       "summary_cn": "几何图标、方格图案和大字按鼓点换卡，每张卡只让一个动作说清一件事。适合目录、步骤、分类和简洁故事。",
       "summary_status": "verified",
@@ -815,39 +714,60 @@
       "framework_note": "未提供明确框架名称",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
-    "ascii-crt": {
-      "summary_cn": "所有画面都由等宽字符组成，在琥珀色或绿色老显示器上发光。适合技术故事、系统日志和复古科幻。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "字符密度成像",
-        "扫描线",
-        "荧光",
-        "终端打字"
-      ],
-      "tech_stack": [
-        "WebGL",
-        "WebGL2"
-      ],
-      "tech_stack_status": "verified",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+    "bauhaus-shapes": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
       "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
-    "dataviz": {
-      "summary_cn": "真实数据逐笔变成图表，手写注释把关键数字变成叙事转折。适合趋势、比例、差距和统计科普。",
+    "flat-space-explainer": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "text-flash-cuts": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "silhouette-rhythm": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "blueprint": {
+      "summary_cn": "白色技术线在蓝晒纸上按制图顺序画出，标注和剖面跟着结构运动。适合机械、建筑、发明和工作原理。",
       "summary_status": "verified",
       "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
       "summary_evidence": "根据该风格说明归纳的短句，不含原文",
       "visual_techniques": [
-        "数据驱动",
-        "坐标变化",
-        "图表变形",
-        "手写标注"
+        "蓝晒质感",
+        "工程线描",
+        "尺寸标注",
+        "排线"
       ],
       "tech_stack": [
+        "WebGL2",
+        "WebGL",
         "Canvas 2D"
       ],
       "tech_stack_status": "verified",
@@ -876,119 +796,71 @@
       "framework_note": "未提供明确框架名称",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
-    "dark-keynote": {
-      "summary_cn": "深色舞台上界面和大数字成为主角，细网格与扫光保持克制。适合软件发布、功能演示和效率工具。",
+    "teardown": {
+      "summary_cn": "从真实工程资料重建产品，让零件沿装配轴依次拆开，镜头穿过内部。适合硬件介绍、结构科普和工程规格。",
       "summary_status": "verified",
       "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
       "summary_evidence": "根据该风格说明归纳的短句，不含原文",
       "visual_techniques": [
-        "暗色界面",
-        "光扫揭示",
-        "网格吸附",
-        "数字强调"
+        "爆炸拆解",
+        "引线标签",
+        "微距景深"
       ],
       "tech_stack": [
-        "Canvas 2D"
+        "Three.js",
+        "WebGL"
       ],
       "tech_stack_status": "verified",
       "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
       "tech_stack_evidence": "风格说明写明的框架或渲染 API",
-      "framework_note": "未提供明确框架名称",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
-    "living-screencast": {
-      "summary_cn": "看起来像实机录屏，低分辨率吉祥物住在清晰界面里演出软件行为。适合产品导览、功能教程和工具发布。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "光标跟拍",
-        "自动放大",
-        "界面角色互动"
-      ],
+    "hardcore-info": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
       "tech_stack_status": "unknown",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "该风格说明未给出具体渲染器或框架",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
       "framework_note": "未提供明确框架名称",
       "rendering_note": "未提供明确渲染器",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
-    "hologram-hud": {
-      "summary_cn": "物体先被扫描成发光线框，再锁定部件、局部拆解并展开参数。适合硬件规格、结构展示和科幻屏幕。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "线框扫描",
-        "目标锁定",
-        "局部爆炸图",
-        "滚动参数"
-      ],
+    "precise-mechanism": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
       "tech_stack_status": "unknown",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "该风格说明未给出具体渲染器或框架",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
       "framework_note": "未提供明确框架名称",
       "rendering_note": "未提供明确渲染器",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
-    "transit-map": {
-      "summary_cn": "线路像发光笔在纸面上生长，站点随笔尖亮起，镜头贴着地图穿行。适合网络扩展、路线和交通系统解释。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "八方向布线",
-        "线路绘制",
-        "纸面透视",
-        "景深"
-      ],
-      "tech_stack": [
-        "WebGL",
-        "WebGL2"
-      ],
-      "tech_stack_status": "verified",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
-      "framework_note": "未提供明确框架名称",
-      "style_media_tools": [
-        "FFmpeg"
-      ],
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
-    "isometric-picture-book": {
-      "summary_cn": "无面小人在同一等距场景里按顺序行动，地面文字跟着步骤出现。适合排队、登机、公共规则和日常流程。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "等距平涂",
-        "动作排序",
-        "揭顶剖面",
-        "地面文字"
-      ],
-      "tech_stack": [
-        "Canvas 2D"
-      ],
-      "tech_stack_status": "verified",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
-      "framework_note": "未提供明确框架名称",
-      "shared_pipeline_id": "lemo-shared-pipeline"
-    },
-    "circuit-board": {
-      "summary_cn": "世界变成绿色电路板，地点是焊盘，流动的信号沿铜线前进。适合能源、通信、物流和网络流程。",
-      "summary_status": "verified",
-      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
-      "visual_techniques": [
-        "铜线布路",
-        "阻焊绿",
-        "丝印文字",
-        "光流追踪"
-      ],
+    "instruction-manual": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
       "tech_stack_status": "unknown",
-      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
-      "tech_stack_evidence": "该风格说明未给出具体渲染器或框架",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "pen-plotter": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "assembly-line-diagram": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
       "framework_note": "未提供明确框架名称",
       "rendering_note": "未提供明确渲染器",
       "shared_pipeline_id": "lemo-shared-pipeline"
@@ -1066,6 +938,26 @@
       "tech_stack_status": "unknown",
       "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
       "tech_stack_evidence": "该风格说明未给出具体渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "comic-history": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "manga-panels": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
       "framework_note": "未提供明确框架名称",
       "rendering_note": "未提供明确渲染器",
       "shared_pipeline_id": "lemo-shared-pipeline"
@@ -1155,6 +1047,27 @@
       ],
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
+    "ascii-crt": {
+      "summary_cn": "所有画面都由等宽字符组成，在琥珀色或绿色老显示器上发光。适合技术故事、系统日志和复古科幻。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "字符密度成像",
+        "扫描线",
+        "荧光",
+        "终端打字"
+      ],
+      "tech_stack": [
+        "WebGL",
+        "WebGL2"
+      ],
+      "tech_stack_status": "verified",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "framework_note": "未提供明确框架名称",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
     "silent-film": {
       "summary_cn": "黑白插画像在影院幕布间放映，用动作和字幕卡代替对白。适合肢体笑料、误会和无语言故事。",
       "summary_status": "verified",
@@ -1190,6 +1103,179 @@
       "tech_stack_status": "unknown",
       "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
       "tech_stack_evidence": "该风格说明未给出具体渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "scratch-film": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "double-exposure": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "dark-keynote": {
+      "summary_cn": "深色舞台上界面和大数字成为主角，细网格与扫光保持克制。适合软件发布、功能演示和效率工具。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "暗色界面",
+        "光扫揭示",
+        "网格吸附",
+        "数字强调"
+      ],
+      "tech_stack": [
+        "Canvas 2D"
+      ],
+      "tech_stack_status": "verified",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "framework_note": "未提供明确框架名称",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "living-screencast": {
+      "summary_cn": "看起来像实机录屏，低分辨率吉祥物住在清晰界面里演出软件行为。适合产品导览、功能教程和工具发布。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "光标跟拍",
+        "自动放大",
+        "界面角色互动"
+      ],
+      "tech_stack_status": "unknown",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "该风格说明未给出具体渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "hologram-hud": {
+      "summary_cn": "物体先被扫描成发光线框，再锁定部件、局部拆解并展开参数。适合硬件规格、结构展示和科幻屏幕。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "线框扫描",
+        "目标锁定",
+        "局部爆炸图",
+        "滚动参数"
+      ],
+      "tech_stack_status": "unknown",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "该风格说明未给出具体渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "desktop-flythrough": {
+      "summary_cn": "软件界面像纸卡铺在桌上，体素小人搬运任务，镜头一镜到底追着走。适合工具链、工作流和软件发布。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "桌面纸卡",
+        "像素转体素",
+        "长镜头",
+        "低角度日光"
+      ],
+      "tech_stack": [
+        "Three.js",
+        "Canvas 2D"
+      ],
+      "tech_stack_status": "verified",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "spreadsheet": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "one-bit-dither": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "circuit-board": {
+      "summary_cn": "世界变成绿色电路板，地点是焊盘，流动的信号沿铜线前进。适合能源、通信、物流和网络流程。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "铜线布路",
+        "阻焊绿",
+        "丝印文字",
+        "光流追踪"
+      ],
+      "tech_stack_status": "unknown",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "该风格说明未给出具体渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "firefly-pointillism": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "flow-field": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "oscilloscope-math": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "neon-tubes": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
       "framework_note": "未提供明确框架名称",
       "rendering_note": "未提供明确渲染器",
       "shared_pipeline_id": "lemo-shared-pipeline"
@@ -1315,24 +1401,268 @@
       "rendering_note": "未提供明确渲染器",
       "shared_pipeline_id": "lemo-shared-pipeline"
     },
-    "desktop-flythrough": {
-      "summary_cn": "软件界面像纸卡铺在桌上，体素小人搬运任务，镜头一镜到底追着走。适合工具链、工作流和软件发布。",
+    "isometric-picture-book": {
+      "summary_cn": "无面小人在同一等距场景里按顺序行动，地面文字跟着步骤出现。适合排队、登机、公共规则和日常流程。",
       "summary_status": "verified",
       "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
       "summary_evidence": "根据该风格说明归纳的短句，不含原文",
       "visual_techniques": [
-        "桌面纸卡",
-        "像素转体素",
-        "长镜头",
-        "低角度日光"
+        "等距平涂",
+        "动作排序",
+        "揭顶剖面",
+        "地面文字"
       ],
       "tech_stack": [
-        "Three.js",
         "Canvas 2D"
       ],
       "tech_stack_status": "verified",
       "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
       "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "framework_note": "未提供明确框架名称",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "crayon-world": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "satellite-briefing": {
+      "summary_cn": "真实卫星影像上叠加克制的测量线，镜头从高空一路放大到地面。适合地理变化、城市发展和空间调查。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "多层影像连续变焦",
+        "坐标测量",
+        "时间扫描"
+      ],
+      "tech_stack": [
+        "WebGL2"
+      ],
+      "tech_stack_status": "verified",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "framework_note": "未提供明确框架名称",
+      "style_media_tools": [
+        "FFmpeg"
+      ],
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "briefing-board": {
+      "summary_cn": "真实照片、磁贴和手写线条落在有窗光的白板上，镜头沿关系移动。适合工程解释、方案比较和复杂因果梳理。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "白板材质",
+        "照片剪贴",
+        "引线运镜",
+        "全板揭示"
+      ],
+      "tech_stack_status": "unknown",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "该风格说明未给出具体渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "lidar-survey": {
+      "summary_cn": "真实激光点云在暗处浮现，扫描经过后变成可测量的地表。适合地形、考古、测绘和建筑空间。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "点云",
+        "扫描剖切",
+        "点面转换"
+      ],
+      "tech_stack": [
+        "WebGL"
+      ],
+      "tech_stack_status": "verified",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "framework_note": "未提供明确框架名称",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "microscope": {
+      "summary_cn": "从载玻片一路进入真实显微图像，倍率和标尺随着尺度切换。适合细胞、生物样本和微观科学。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "连续尺度变焦",
+        "焦平面扫描",
+        "真实标尺"
+      ],
+      "tech_stack_status": "unknown",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "该风格说明未给出具体渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "archive-lighttable": {
+      "summary_cn": "档案、底片和信件铺在冷光灯台上，放大镜落下时局部资料变得鲜活。适合博物馆、人物史和档案解读。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "背光灯台",
+        "放大镜",
+        "底片转正",
+        "局部视差"
+      ],
+      "tech_stack": [
+        "Canvas 2D",
+        "WebGL2"
+      ],
+      "tech_stack_status": "verified",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "framework_note": "未提供明确框架名称",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "security-xray": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "dark-documentary": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "thermal-camera": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "dataviz": {
+      "summary_cn": "真实数据逐笔变成图表，手写注释把关键数字变成叙事转折。适合趋势、比例、差距和统计科普。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "数据驱动",
+        "坐标变化",
+        "图表变形",
+        "手写标注"
+      ],
+      "tech_stack": [
+        "Canvas 2D"
+      ],
+      "tech_stack_status": "verified",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "framework_note": "未提供明确框架名称",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "white-model": {
+      "summary_cn": "暗室里的白色城市模型不动，数据像投影光一样逐层照到建筑上。适合城市规划、空间数据和建设方案。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "白模",
+        "投影映射",
+        "景深",
+        "数据分层"
+      ],
+      "tech_stack": [
+        "WebGL"
+      ],
+      "tech_stack_status": "verified",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "framework_note": "未提供明确框架名称",
+      "style_media_tools": [
+        "FFmpeg"
+      ],
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "data-physical": {
+      "summary_cn": "把数字变成可数的片、块或硬币，像棚拍产品一样展示高低与差距。适合能源、经济、规模比较和统计解释。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "单位实物化",
+        "精确比例",
+        "堆叠",
+        "微距光影"
+      ],
+      "tech_stack": [
+        "WebGL"
+      ],
+      "tech_stack_status": "verified",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "framework_note": "未提供明确框架名称",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "transit-map": {
+      "summary_cn": "线路像发光笔在纸面上生长，站点随笔尖亮起，镜头贴着地图穿行。适合网络扩展、路线和交通系统解释。",
+      "summary_status": "verified",
+      "summary_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "summary_evidence": "根据该风格说明归纳的短句，不含原文",
+      "visual_techniques": [
+        "八方向布线",
+        "线路绘制",
+        "纸面透视",
+        "景深"
+      ],
+      "tech_stack": [
+        "WebGL",
+        "WebGL2"
+      ],
+      "tech_stack_status": "verified",
+      "tech_stack_checked_at": "2026-11-07T15:00:17.300289+08:00",
+      "tech_stack_evidence": "风格说明写明的框架或渲染 API",
+      "framework_note": "未提供明确框架名称",
+      "style_media_tools": [
+        "FFmpeg"
+      ],
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "map-explainer": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
+      "shared_pipeline_id": "lemo-shared-pipeline"
+    },
+    "pip-simulation": {
+      "summary_status": "missing",
+      "summary_missing": "仓库内的 official.json 只有成片一句，没有单独核实过的画面说明",
+      "visual_techniques": [],
+      "tech_stack_status": "unknown",
+      "tech_stack_evidence": "仓库来源未写明渲染器或框架",
+      "framework_note": "未提供明确框架名称",
+      "rendering_note": "未提供明确渲染器",
       "shared_pipeline_id": "lemo-shared-pipeline"
     }
   }
