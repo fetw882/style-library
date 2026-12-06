@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COMMIT = "92aee2f586ac0715cb3cbcb6384834f98a33383d"
 MIT = "MIT License\n\nCopyright (c) 2026 yihui-dev\nPermission is hereby granted.\n"
 README = "# Awesome\n\n## Credits\n\nEvery video and prompt belongs to its creator, linked from each entry.\n"
-LIBRARY_SHA = "cffd9fa734c14d116b17b7255b1119c8b6b7d162e4e0a8d649d955710bcc8184"
+LIBRARY_SHA = "c4b684dead07d3a16ec7d34072a9e84ef3b45f3ea0ac9ee60470dee65c46d6fc"
 OFFICIAL_SHA = "f67cc8eedecaac122a0667fdcbbcf05939eb181f8999e6f12262b39b9b807367"
 
 
@@ -382,6 +382,7 @@ class RepoTests(unittest.TestCase):
                 "cartoon-facts": "draft",
                 "film-direct-engrave": "approved",
                 "light-dot-particles": "draft",
+                "manim-3b1b-explainer": "draft",
                 "paper-checklist-explainer": "approved",
                 "papercraft-popup": "draft",
                 "pixel-rpg-25d-explainer": "approved",
@@ -395,7 +396,7 @@ class RepoTests(unittest.TestCase):
         self.assertNotIn("tech_stack", mine["items"]["papercraft-popup"])
         self.assertIn("Canvas 2D", mine["items"]["film-direct-engrave"]["tech_stack"])
         self.assertEqual(len(off["items"]), 99)
-        self.assertEqual(len(mine["items"]), 8)
+        self.assertEqual(len(mine["items"]), 9)
         briefs = json.loads((ROOT / "external" / "awesome-opus5-5-videos" / "title-briefs.json").read_text(encoding="utf-8"))
         catalog = json.loads((ROOT / "external" / "awesome-opus5-5-videos" / "catalog.json").read_text(encoding="utf-8"))
         titled = [item for item in catalog["items"] if item.get("title")]
@@ -439,8 +440,8 @@ class RepoTests(unittest.TestCase):
         self.assertIsNotNone(match)
         snapshot = json.loads(match.group(1).replace("<\\/", "</"))
         styles = snapshot["library"]["styles"]
-        self.assertEqual([item["slug"] for item in styles], ["papercraft-popup"])
-        self.assertEqual(snapshot["library"]["count"], 1)
+        self.assertEqual([item["slug"] for item in styles], ["manim-3b1b-explainer", "papercraft-popup"])
+        self.assertEqual(snapshot["library"]["count"], 2)
         official = snapshot["official"]
         on_disk = json.loads((ROOT / "official.json").read_text(encoding="utf-8"))
         self.assertEqual(len(official), 99)
