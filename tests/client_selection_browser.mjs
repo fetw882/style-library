@@ -73,7 +73,7 @@ async function main() {
     await page.goto(base + "/index.html", { waitUntil: "domcontentloaded", timeout: 30000 });
     await page.waitForFunction(() => {
       try {
-        return document.querySelectorAll("[data-off]").length === 99 && document.querySelectorAll("[data-own]").length === 1 && (document.querySelector("#status")?.textContent || "").includes("共 100 条");
+        return document.querySelectorAll("[data-off]").length === 99 && document.querySelectorAll("[data-own]").length === 2 && (document.querySelector("#status")?.textContent || "").includes("共 101 条");
       } catch (err) {
         return false;
       }
@@ -116,8 +116,8 @@ async function main() {
       };
     });
     report.logic.push(["private-cards-hidden", counts.mine === 0, counts.mine]);
-    report.logic.push(["catalog-99-plus-own", counts.total === 100 && counts.off === 99 && counts.own === 1 && counts.ext === 0, counts]);
-    report.logic.push(["all-on-one-page", counts.status.includes("共 100 条") && !counts.status.includes("页") && counts.shown === 100 && counts.pagerButtons === 0 && counts.gridVideos === 0 && counts.extCards === 0 && counts.kindChips === 16 && counts.own === 1, counts]);
+    report.logic.push(["catalog-99-plus-own", counts.total === 101 && counts.off === 99 && counts.own === 2 && counts.ext === 0, counts]);
+    report.logic.push(["all-on-one-page", counts.status.includes("共 101 条") && !counts.status.includes("页") && counts.shown === 101 && counts.pagerButtons === 0 && counts.gridVideos === 0 && counts.extCards === 0 && counts.kindChips === 16 && counts.own === 2, counts]);
     report.logic.push(["client-filters", counts.hasPaint && counts.hasMotion === false && counts.kindCount === 16 && counts.sourceGone && counts.disclaimer]);
     report.logic.push(["first-screen-client", counts.banned.length === 0 && counts.lead === "看样片，选画面。" && counts.detailsOpen === false && counts.en === 0, counts.banned]);
     const ownCard = await page.evaluate(() => {
@@ -134,6 +134,18 @@ async function main() {
       };
     });
     report.logic.push(["own-card-visible", ownCard.present && ownCard.title.includes("手工立体纸艺") && ownCard.title.includes("自有风格") && ownCard.src.includes("xikhar/papercraft") && ownCard.src.includes("MIT") && ownCard.poster.includes("papercraft-popup/test.jpg") && ownCard.asOfficial === false && ownCard.firstSlug === "papercraft-popup", ownCard]);
+    const manimCard = await page.evaluate(() => {
+      const card = document.querySelector("[data-own=\"manim-3b1b-explainer\"]");
+      const img = card && card.querySelector("img");
+      return {
+        present: !!card,
+        title: card?.querySelector(".cn")?.textContent || "",
+        src: card?.querySelector(".src")?.textContent || "",
+        poster: img?.getAttribute("src") || "",
+        asOfficial: !!document.querySelector("[data-off=\"manim-3b1b-explainer\"]"),
+      };
+    });
+    report.logic.push(["own-manim-card-visible", manimCard.present && manimCard.title.includes("3B1B 数学讲解") && manimCard.title.includes("自有风格") && manimCard.src.includes("3Blue1Brown") && manimCard.src.includes("MIT") && manimCard.poster.includes("manim-3b1b-explainer/test.jpg") && manimCard.asOfficial === false, manimCard]);
     report.logic.push(["no-offnote", counts.offNote === false]);
     report.logic.push(["no-credit-box", counts.creditBox === false]);
     report.logic.push(["no-credit-links", counts.creditLinks === 0, counts.creditLinks]);
@@ -191,9 +203,9 @@ async function main() {
     const hidden = ["anatomy-iso-object", "brand-title-opener", "cartoon-facts", "film-direct-engrave", "light-dot-particles", "paper-checklist-explainer", "pixel-rpg-25d-explainer"];
     coverage.hiddenInHtml = hidden.filter((slug) => pageHtml.includes(slug));
     report.logic.push(["private-absent-html", coverage.hiddenInHtml.length === 0, coverage.hiddenInHtml]);
-    report.logic.push(["own-only-in-snapshot", coverage.snapSlugs.length === 1 && coverage.snapSlugs[0] === "papercraft-popup", coverage.snapSlugs]);
+    report.logic.push(["own-only-in-snapshot", coverage.snapSlugs.length === 2 && coverage.snapSlugs.includes("papercraft-popup") && coverage.snapSlugs.includes("manim-3b1b-explainer"), coverage.snapSlugs]);
     report.logic.push(["private-absent-dom", coverage.mineDom === 0, coverage.mineDom]);
-    report.logic.push(["all-official-visible", coverage.total === 100 && coverage.seen === 100 && coverage.shown === 100 && coverage.missing.length === 0 && coverage.pagerButtons === 0 && coverage.extDom === 0, coverage]);
+    report.logic.push(["all-official-visible", coverage.total === 101 && coverage.seen === 101 && coverage.shown === 101 && coverage.missing.length === 0 && coverage.pagerButtons === 0 && coverage.extDom === 0, coverage]);
     report.logic.push(["category-complete", coverage.paint.length === 5 && coverage.paintShown.length === 5 && coverage.paintStatus.includes("共 5 条") && !coverage.paintStatus.includes("页"), coverage]);
     report.logic.push(["no-private-fetch", privateFetches.length === 0, privateFetches]);
     report.logic.push(["no-external-fetch", externalFetches.length === 0, externalFetches]);
@@ -412,7 +424,7 @@ async function main() {
 
     await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
     await page.goto(base + "/private.html", { waitUntil: "domcontentloaded", timeout: 30000 });
-    await page.waitForFunction(() => document.querySelectorAll("[data-slug]").length === 8, { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelectorAll("[data-slug]").length === 9, { timeout: 15000 });
     const mine = await page.evaluate(() => ({
       cards: document.querySelectorAll("[data-slug]").length,
       status: document.querySelector("#status")?.textContent || "",
@@ -422,7 +434,7 @@ async function main() {
       approved: [...document.querySelectorAll(".pill")].filter((el) => el.textContent === "已认可").length,
       videos: document.querySelectorAll("#grid video").length,
     }));
-    report.logic.push(["private-page-8", mine.cards === 8 && mine.status === "共 8 条" && mine.draft === 4 && mine.approved === 4 && mine.videos === 0 && mine.anchors === 0 && /noindex/.test(mine.robots), mine]);
+    report.logic.push(["private-page-9", mine.cards === 9 && mine.status === "共 9 条" && mine.draft === 5 && mine.approved === 4 && mine.videos === 0 && mine.anchors === 0 && /noindex/.test(mine.robots), mine]);
     const privateOwn = await page.evaluate(() => !!document.querySelector('[data-slug="papercraft-popup"]'));
     report.logic.push(["private-keeps-papercraft", privateOwn === true, privateOwn]);
     await page.screenshot({ path: path.join(outDir, "private-desktop-1280.png") });

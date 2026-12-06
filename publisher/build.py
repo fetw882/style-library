@@ -102,7 +102,7 @@ def official():
 
 
 # The client picker (index.html) stays official-only, except this allowlist.
-CLIENT_OWN_SLUGS = frozenset({"papercraft-popup"})
+CLIENT_OWN_SLUGS = frozenset({"papercraft-popup", "manim-3b1b-explainer"})
 CLIENT_OWN_FIELDS = (
     "slug", "en", "cn", "line", "line_cn", "poster", "video", "styleframe",
     "based_on", "source", "license",
@@ -111,7 +111,7 @@ CLIENT_OWN_FIELDS = (
 
 def public_library(full=None):
     """Personal styles stay in library.json. The public snapshot only embeds
-    CLIENT_OWN_SLUGS (currently papercraft-popup); every other personal style
+    CLIENT_OWN_SLUGS (currently papercraft-popup and manim-3b1b-explainer); every other personal style
     stays off the client picker and is shown on private.html."""
     styles = (full or {}).get("styles") or []
     chosen = []

@@ -1,0 +1,25 @@
+{
+ "slug": "manim-3b1b-explainer",
+ "en": "3B1B Math Explainer",
+ "cn": "3B1B 数学讲解",
+ "based_on": "Teaching-style study of 3Blue1Brown's Manim animations. Engine: 3b1b/manim (ManimGL, MIT, Copyright (c) 2020-2026 3Blue1Brown LLC); the demo is rendered with the community edition ManimCE v0.22.1 (MIT).",
+ "borrows": [
+  "zoom into ONE individual first (one arrow, one dot), explain it fully, then add the next element on top of it",
+  "quantities are drawn as arrows/lines and added head-to-tail, one step at a time; every addition is its own beat",
+  "one colour per quantity (blue = first, red = second, yellow = their sum), so colour is the legend",
+  "each step ends with a held beat (about 0.4-1 s) so a first-time viewer can read the picture before anything else moves",
+  "the camera is a frame that glides: push in on the tip, pull out to show the whole, then drift",
+  "near-black ground, thin pale helper lines, saturated lead strokes; a short Chinese sentence names each step"
+ ],
+ "size": "1920x1080",
+ "test_size": "960x540",
+ "fps": 30,
+ "library_version": "ManimCE 0.22.1 (conda-forge, python 3.12); upstream 3b1b/manim (ManimGL) was not used for the render because it needs an OpenGL context",
+ "created": "2026-12-07",
+ "status": "draft",
+ "line": "A near-black blackboard where one arrow is explained completely, then a second is stacked head-to-tail and the sum draws a new curve, each step held long enough to read, under a camera that glides in and out.",
+ "line_cn": "近黑的数学黑板：先把一根箭头讲透，再首尾相接叠上第二根，终点画出新曲线；每步停够时间让人看懂，镜头在推近、拉远、平移间滑动。",
+ "source": "https://github.com/3b1b/manim (MIT License, Copyright (c) 2020-2026 3Blue1Brown LLC). This entry is a style study of the 3Blue1Brown teaching manner, not his work and not endorsed by him. The demo (circles_to_wave.py: arrows stacked head-to-tail draw a wave) is original content with original Chinese captions; no 3Blue1Brown footage, frames, scripts or narration are used.",
+ "license": "Engine: MIT (3Blue1Brown LLC; the community edition is also MIT). Demo code and captions: own work. Fonts: Noto Serif CJK SC Bold / Noto Sans CJK SC (SIL OFL 1.1), system fonts, not bundled.",
+ "audio": "none (silent demo, no TTS)"
+}
