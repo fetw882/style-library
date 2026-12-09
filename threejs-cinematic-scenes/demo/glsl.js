@@ -33,16 +33,16 @@ float hgPhase(float mu, float g){ float g2 = g*g; return (1.0-g2)/pow(max(1.0+g2
 
 vec3 hazeCol(vec3 d){
   float sa = max(dot(normalize(d.xz + vec2(1e-5)), normalize(uSunDir.xz + vec2(1e-5))), 0.0);
-  vec3 away = vec3(0.50, 0.58, 0.70);
-  vec3 toward = vec3(1.08, 0.90, 0.70) * uSunCol;
-  return mix(away, toward, pow(sa, 5.0)*0.85 + sa*0.10) * 0.90;
+  vec3 away = vec3(0.40, 0.51, 0.69);
+  vec3 toward = vec3(1.0, 0.84, 0.66) * uSunCol;
+  return mix(away, toward, pow(sa, 7.0)*0.72 + sa*0.05) * 0.86;
 }
 vec3 skyCol(vec3 d){
   float y = max(d.y, 0.0);
-  vec3 zen = vec3(0.12, 0.22, 0.43);
+  vec3 zen = vec3(0.085, 0.19, 0.44);
   vec3 c = mix(hazeCol(d), zen, smoothstep(0.0, 0.55, pow(y, 0.75)));
   float sa = max(dot(d, uSunDir), 0.0);
-  c += uSunCol*vec3(1.0, 0.84, 0.62)*(0.22*pow(sa, 6.0) + 0.7*pow(sa, 60.0) + 2.6*pow(sa, 700.0));
+  c += uSunCol*vec3(1.0, 0.84, 0.62)*(0.14*pow(sa, 8.0) + 0.6*pow(sa, 70.0) + 2.6*pow(sa, 700.0));
   return c;
 }
 float cloudDens(vec2 p){
@@ -75,9 +75,9 @@ vec3 atmo(vec3 col, vec3 wp){
   float odM = uFog.x * mist * exp(-b * cameraPosition.y) * k * dist;
   float Tm = exp(-odM);
   float mu = dot(d, uSunDir);
-  vec3 mistCol = vec3(0.44, 0.50, 0.60)*0.85 + uSunCol*vec3(1.0, 0.80, 0.58)*hgPhase(mu, 0.5)*uFog.w;
+  vec3 mistCol = vec3(0.34, 0.43, 0.58)*0.80 + uSunCol*vec3(1.0, 0.80, 0.58)*hgPhase(mu, 0.55)*uFog.w;
   col = col*Tm + mistCol*(1.0 - Tm);
-  float Th = exp(-uFog.z * dist);
+  float Th = exp(-uFog.z * max(dist - 120.0, 0.0));   // aerial perspective: layers recede by distance, the near field stays clean
   col = col*Th + hazeCol(d)*(1.0 - Th);
   float m = max(col.r, max(col.g, col.b));
   col *= min(1.0, 14.0 / max(m, 1e-3));

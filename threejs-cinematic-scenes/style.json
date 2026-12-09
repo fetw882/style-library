@@ -8,9 +8,10 @@
   "a full lens chain where every stage is visible: MSAA, SAO, sky-only god rays, anamorphic streaks and ghosts, depth-aware motion blur, bloom with halation, oval-bokeh depth of field, barrel distortion and chromatic aberration, film grain, split-tone grade",
   "the sun colour is computed from the sun height (atmospheric transmittance), not picked from a palette",
   "golden hour: the sun about 12-15 degrees up, behind the subject, so the subject is back-lit with a rim",
-  "cool shadows, warm highlights (split tone after a Hable curve)",
+  "cool shadows, warm highlights (split tone after a Hable curve): warmth only in the highlights, no overall yellow cast",
   "varied camera language per shot (truck, low lateral track, crane, orbit, push through trees, dolly zoom), with hand-held noise and rack focus measured in dioptres",
-  "near-field defocus: something soft between the lens and the subject in most shots",
+  "near-field defocus with a readable foreground (grass blades, seed heads, pine silhouettes) that never washes out the subject",
+  "aerial perspective in layers: clean air near the lens, cool distance haze beyond, foreground silhouette, mid-ground subject, ridges paling with distance",
   "every frame is a pure function of time T, so a frame-by-frame capture is exact and cuts can sit on a beat"
  ],
  "size": "1440x603 (2.39:1) letterboxed into 16:9",

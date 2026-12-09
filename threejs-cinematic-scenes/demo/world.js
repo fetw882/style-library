@@ -26,7 +26,9 @@ export function H(x, z) {
   let h = 46 * (1 - Math.exp(-(d * d) / (430 * 430)));
   h += (fbm(x / 760, z / 760, 5) - 0.5) * 120 * smooth(90, 800, ad);
   h += (fbm(x / 170 + 3, z / 170 + 7, 3) - 0.5) * 9 * smooth(30, 160, ad);
-  h += smooth(-1600, -4300, z) * (230 + 300 * fbm(x / 1400 + 5, 2.3 + z / 3000, 4));
+  h += Math.exp(-(((z + 760) / 170) ** 2)) * (48 + 70 * fbm(x / 520 + 2.0, 1.3, 4));            // first ridge (dark, near)
+  h += Math.exp(-(((z + 1550) / 260) ** 2)) * (110 + 120 * fbm(x / 760 + 4.0, 3.1, 4));          // second ridge
+  h += smooth(-1900, -4300, z) * (230 + 300 * fbm(x / 1400 + 5, 2.3 + z / 3000, 4));
   h += smooth(1400, 3600, z) * (140 + 160 * fbm(x / 1200, 9.1 + z / 2500, 4));
   h += smooth(2600, 6000, Math.abs(x)) * 160 * fbm(z / 900, x / 900, 3);
   h -= 5.0 * Math.exp(-(d * d) / (26 * 26));
@@ -34,7 +36,9 @@ export function H(x, z) {
 }
 export const HERO_X = 0, HERO_Z = riverZ(0) + 110;
 export const WATER_Y = -1.6;
-export const GROVE_A = new THREE.Vector2(40, HERO_Z + 600);
+export const GROVE_A = new THREE.Vector2(40, HERO_Z + 330);
+// the opening wide shot: camera trucks along this line on the valley side
+export const WIDE = { x0: -64, vx: 6, z: HERO_Z + 205, h: 3.6 };
 export const GROVE_B = GROVE_A.clone().add(new THREE.Vector2(HERO_X - 40, -600).normalize().multiplyScalar(74));
 
 // ---------------------------------------------------------------- shared uniforms
@@ -42,7 +46,7 @@ export const U = {
   uSunDir: { value: new THREE.Vector3(0, 0.22, -0.97).normalize() },
   uSunCol: { value: new THREE.Vector3(1, 0.76, 0.47) },
   uTime: { value: 0 },
-  uFog: { value: new THREE.Vector4(0.0011, 20.0, 0.42e-4, 0.30) },
+  uFog: { value: new THREE.Vector4(0.0005, 16.0, 1.0e-4, 0.16) },
   uCloud: { value: new THREE.Vector4(-0.02, 1700.0, 2600.0, 0.55) },
   uShadowMat: { value: new THREE.Matrix4() },
   tShadow: { value: null },
@@ -179,7 +183,12 @@ function makeTerrain() {
     float dR = abs(vW.z - riverZ(vW.x));
     float big = fbm2(vW.xz/90.0), mid = vnoise2(vW.xz/9.0), fine = vnoise2(vW.xz*0.9);
     vec3 meadow = mix(vec3(0.115, 0.135, 0.045), vec3(0.30, 0.235, 0.085), smoothstep(0.38, 0.70, big));
-    meadow *= mix(1.0, 0.78 + 0.44*mid*(0.7+0.3*fine), 1.0);
+    meadow *= 0.78 + 0.44*mid*(0.7+0.3*fine);
+    float fieldId = floor((vW.x*0.8 + vW.z*0.6)/38.0 + fbm2(vW.xz/400.0)*3.0);
+    float strip = fract((vW.x*0.6 - vW.z*0.8)/5.5 + hash11(fieldId)*7.0);
+    meadow *= mix(1.0, 0.86 + 0.28*smoothstep(0.35, 0.65, strip), smoothstep(0.55, 0.62, hash11(fieldId*3.1)) * fd);   // mown strips in some fields
+    meadow *= mix(1.0, 0.70 + 0.5*hash11(fieldId*7.7), 0.6);                                                           // field-to-field patchwork
+    meadow = mix(meadow, vec3(0.05, 0.07, 0.035), smoothstep(0.62, 0.75, vnoise2(vW.xz/45.0 + 2.0))*0.6);                // damp hollows
     vec3 forestFloor = vec3(0.06, 0.065, 0.035);
     float ff = smoothstep(0.52, 0.60, fbm2(vW.xz/520.0 + 11.0));
     vec3 alb = mix(meadow, forestFloor, ff*0.8);
@@ -189,7 +198,7 @@ function makeTerrain() {
     float sh = vSh * shadowAt(vW, 0.0012) * cloudShadow(vW);
     float ndl = max(dot(n, uSunDir), 0.0);
     vec3 L = uSunCol * 3.1 * ndl * sh;
-    vec3 amb = vec3(0.27, 0.35, 0.50) * 0.42 * (0.55 + 0.45*n.y) + uSunCol*vec3(0.16,0.12,0.08)*0.18;
+    vec3 amb = vec3(0.20, 0.30, 0.52) * 0.55 * (0.55 + 0.45*n.y) + uSunCol*vec3(0.16,0.12,0.08)*0.12;
     vec3 col = alb * (L + amb);
     // grazing sheen of dry grass toward the sun
     vec3 V = normalize(cameraPosition - vW);
@@ -295,7 +304,7 @@ function broadGeo(seed) {
 }
 const TREE_VS = /* glsl */`
 attribute float aPart; attribute float aH;
-varying vec3 vW; varying vec3 vN; varying float vPart; varying float vH; varying float vSeed;
+varying vec3 vW; varying vec3 vN; varying float vPart; varying float vH; varying float vSeed; varying float vScale;
 uniform float uWind;
 void main(){
   vec4 p = vec4(position, 1.0);
@@ -308,14 +317,15 @@ void main(){
   vec4 w = modelMatrix * im * p;
   float sway = aH*aH*(sin(uTime*1.3 + vSeed*6.28)*0.12 + sin(uTime*2.9 + base.x*0.1)*0.05) * aPart;
   w.x += sway; w.z += sway*0.6;
-  vW = w.xyz; vN = normalize(mat3(modelMatrix*im) * normal); vPart = aPart; vH = aH;
+  vW = w.xyz; vN = normalize(mat3(modelMatrix*im) * normal); vPart = aPart; vH = aH; vScale = length(im[0].xyz);
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 function treeMat(kind) {
   return mat(TREE_VS, /* glsl */`
-  varying vec3 vW; varying vec3 vN; varying float vPart; varying float vH; varying float vSeed;
+  varying vec3 vW; varying vec3 vN; varying float vPart; varying float vH; varying float vSeed; varying float vScale;
   void main(){
     vec3 n = normalize(vN);
+    float bush = 1.0 - smoothstep(0.42, 0.55, vScale);
     vec3 V = normalize(cameraPosition - vW);
     if (dot(n, V) < 0.0) n = -n;
     float clump = fbm3(vW*0.9 + vSeed*13.0);
@@ -323,7 +333,7 @@ function treeMat(kind) {
     if (vPart < 0.5) alb = vec3(0.09, 0.065, 0.045);
     else {
       ${kind === 0 ? 'alb = mix(vec3(0.030, 0.058, 0.030), vec3(0.055, 0.075, 0.035), vSeed);' :
-      'alb = vSeed < 0.12 ? vec3(0.21, 0.16, 0.05) : mix(vec3(0.075, 0.11, 0.035), vec3(0.14, 0.15, 0.05), vSeed);'}
+      'alb = vSeed < 0.05 ? vec3(0.15, 0.10, 0.04) : mix(vec3(0.050, 0.080, 0.032), vec3(0.090, 0.105, 0.040), vSeed);'}
       alb *= 0.55 + 0.9*clump;
       n = normalize(n + (vec3(vnoise3(vW*1.7), vnoise3(vW*1.7+5.0), vnoise3(vW*1.7+9.0)) - 0.5)*1.2);
     }
@@ -332,9 +342,12 @@ function treeMat(kind) {
     float crown = vPart > 0.5 ? mix(0.30, 1.0, smoothstep(0.1, 1.0, vH)) : 0.5;
     vec3 L = uSunCol * 3.0 * max((ndl + 0.25)/1.25, 0.0) * sh * crown;
     float back = pow(max(dot(-V, uSunDir), 0.0), 4.0);
-    vec3 tr = uSunCol * vec3(1.0, 0.95, 0.55) * back * 2.2 * sh * vPart * (0.4 + 0.6*clump) * smoothstep(0.2, 0.9, vH);
-    vec3 amb = vec3(0.26, 0.34, 0.48) * 0.40 * (0.35 + 0.65*vH);
-    vec3 col = alb * (L + amb) + alb * tr * 2.0;
+    vec3 tr = uSunCol * vec3(1.0, 0.95, 0.55) * back * 2.2 * sh * vPart * (0.4 + 0.6*clump) * smoothstep(0.2, 0.9, vH) * (1.0 - 0.8*bush) * 0.55;
+    vec3 amb = vec3(0.20, 0.30, 0.50) * 0.42 * (0.35 + 0.65*vH);
+    alb = mix(alb, vec3(0.05, 0.065, 0.028)*(0.6 + 0.8*clump), bush*vPart);           // scrub: dark olive, no autumn tint
+    vec3 col = alb * (L*(1.0 - 0.4*bush) + amb) + alb * tr * 2.0;
+    float rimT = pow(1.0 - abs(dot(n, V)), 3.0) * pow(max(dot(-V, uSunDir), 0.0), 2.0) * sh * vPart;
+    col += uSunCol * vec3(1.0, 0.85, 0.6) * rimT * 0.35 * (0.5 + clump);
     gl_FragColor = vec4(atmo(col, vW), 1.0);
   }`, { uWind: { value: 1 } });
 }
@@ -345,7 +358,7 @@ function placeTrees() {
   const nearPath = (x, z) => { const v = new THREE.Vector2(x, z).sub(groveA); const t = Math.max(0, Math.min(segL + 60, v.dot(segD))); return v.sub(segD.clone().multiplyScalar(t)).length(); };
   const ok = (x, z) => {
     const d = z - riverZ(x); if (Math.abs(d) < 32) return false;
-    if (Math.hypot(x - HERO_X, z - HERO_Z - 60) < 260) return false;        // open meadow round the launch site
+    if (Math.hypot(x - HERO_X, z - HERO_Z - 20) < 130) return false;        // open meadow round the launch site
     if (Math.abs(x) < 70 && z > HERO_Z + 120 && z < HERO_Z + 230) return false; // the grass track
     const h = H(x, z), hx = H(x + 4, z), hz = H(x, z + 4);
     if (Math.hypot(hx - h, hz - h) / 4 > 0.7) return false;
@@ -365,7 +378,7 @@ function placeTrees() {
   }
   // the grove for the push through the trees: dense, with a clear lane down the middle
   for (let k = 0; k < 1400; k++) {
-    const t = -30 + r() * 88, side = (r() < 0.5 ? -1 : 1), off = 2.8 + Math.max(0, t - 20) * 0.10 + Math.pow(r(), 1.5) * 38;
+    const t = -30 + r() * 88, side = (r() < 0.5 ? -1 : 1), off = 4.6 + Math.max(0, t - 20) * 0.10 + Math.pow(r(), 1.5) * 38;
     const x = groveA.x + segD.x * t - segD.y * off * side, z = groveA.y + segD.y * t + segD.x * off * side;
     let clash = false;
     for (const q of grove) if (Math.abs(q[0] - x) < 3.2 && Math.abs(q[2] - z) < 3.2) { clash = true; break; }
@@ -373,6 +386,20 @@ function placeTrees() {
     grove.push([x, H(x, z) - 0.3, z, 0.85 + r() * 0.35, r() * 6.28]);
     if (grove.length > 260) break;
   }
+  // scrub: small bushes scattered over the meadows (ground detail and scale cues)
+  for (let k = 0; k < 60000 && broads.length < 16500; k++) {
+    const R = 45 + 1400 * Math.pow(r(), 1.4), a = r() * Math.PI * 2;
+    const x = HERO_X + Math.cos(a) * R, z = HERO_Z + Math.sin(a) * R;
+    if (Math.abs(z - riverZ(x)) < 14) continue;
+    if (Math.abs(x) < 70 && z > HERO_Z + 120 && z < HERO_Z + 230) continue;
+    if (nearPath(x, z) < 12) continue;
+    if (Math.abs(z - WIDE.z) < 14 && x > WIDE.x0 - 10 && x < WIDE.x0 + 40) continue;
+    if (fbm(x / 60 + 3, z / 60 + 1, 3) < 0.48) continue;        // clumps, not salt-and-pepper
+    broads.push([x, H(x, z) - 0.2, z, 0.18 + r() * 0.22, r() * 6.28]);
+  }
+  // the foreground of the opening shot: a few pines on the knoll at frame left, one bush at frame right
+  const fg = [[-24, -42, 1.25], [-31, -36, 1.05], [-19, -55, 0.95], [-36, -50, 1.15], [-28, -64, 0.9]];
+  for (const [dx, dz, sc] of fg) { const x = WIDE.x0 + 14 + dx, z = WIDE.z + dz; pines.push([x, H(x, z) - 0.3, z, sc, dx * 0.7]); }
   return { pines, broads, grove };
 }
 function instanced(geo, material, list) {
@@ -384,10 +411,10 @@ function instanced(geo, material, list) {
 
 // ---------------------------------------------------------------- grass for the low track
 function makeGrass() {
-  const seg = 5, w = 0.035, pos = [], hgt = [];
-  for (let i = 0; i < seg; i++) {
-    const y0 = i / seg, y1 = (i + 1) / seg, w0 = w * (1 - y0 * 0.9), w1 = w * (1 - y1 * 0.9);
-    pos.push(-w0, y0, 0, w0, y0, 0, -w1, y1, 0, w0, y0, 0, w1, y1, 0, -w1, y1, 0);
+  const seg = 10, pos = [], hgt = [];
+  for (let i = 0; i < seg; i++) {   // unit strip; the vertex shader gives it a blade or a stem-with-seed-head width profile
+    const y0 = i / seg, y1 = (i + 1) / seg;
+    pos.push(-1, y0, 0, 1, y0, 0, -1, y1, 0, 1, y0, 0, 1, y1, 0, -1, y1, 0);
     hgt.push(y0, y0, y1, y0, y1, y1);
   }
   const g = new THREE.InstancedBufferGeometry();
@@ -403,12 +430,18 @@ function makeGrass() {
   g.instanceCount = N;
   const m = mat(/* glsl */`
   attribute float aY; attribute vec4 aOff;
-  varying vec3 vW; varying float vY; varying float vSeed; varying vec3 vN;
+  varying vec3 vW; varying float vY; varying float vSeed; varying vec3 vN; varying float vX; varying float vSeedT;
   void main(){
     float s = aOff.w;
-    float hgt = mix(0.35, 1.05, fract(s*7.13)) * (0.8 + 0.4*vnoise2(aOff.xz*0.2));
+    float hgt = mix(0.30, 0.95, fract(s*7.13)) * (0.8 + 0.4*vnoise2(aOff.xz*0.2));
     float a = s * 6.2831;
-    vec3 p = vec3(position.x*cos(a), 0.0, position.x*sin(a));
+    float seed = step(0.62, fract(s*19.3));                  // about a third are seed stems
+    float y = position.y;
+    float wb = 0.030*(1.0 - y*0.92);                                          // flat blade, tapering
+    float ws = y < 0.62 ? 0.006 : 0.006 + 0.030*pow(sin(3.14159*(y - 0.62)/0.38), 0.7);   // stem + spikelet head
+    float wd = mix(wb, ws, seed);
+    vX = position.x; vSeedT = seed;
+    vec3 p = vec3(position.x*wd*cos(a), 0.0, position.x*wd*sin(a));
     float bend = (0.25 + 0.4*fract(s*3.7)) * aY*aY;
     float gust = sin(uTime*1.7 + aOff.x*0.35 + aOff.z*0.12)*0.5 + 0.5*sin(uTime*3.1 + s*20.0)*0.3;
     vec2 dir = normalize(vec2(cos(s*40.0), sin(s*40.0)) + vec2(0.8, 0.2));
@@ -418,16 +451,22 @@ function makeGrass() {
     vW = w; vY = aY; vSeed = s; vN = normalize(vec3(-sin(a), 0.6, cos(a)));
     gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
   }`, /* glsl */`
-  varying vec3 vW; varying float vY; varying float vSeed; varying vec3 vN;
+  varying vec3 vW; varying float vY; varying float vSeed; varying vec3 vN; varying float vX; varying float vSeedT;
   void main(){
     vec3 V = normalize(cameraPosition - vW);
-    vec3 alb = mix(vec3(0.10, 0.11, 0.035), vec3(0.34, 0.28, 0.12), smoothstep(0.25, 0.85, fract(vSeed*13.7)*0.6 + vY*0.5));
+    float dry = smoothstep(0.25, 0.85, fract(vSeed*13.7)*0.6 + vY*0.45);
+    vec3 alb = mix(vec3(0.045, 0.070, 0.030), vec3(0.20, 0.16, 0.065), dry);
+    alb = mix(alb, vec3(0.30, 0.22, 0.10), vSeedT*smoothstep(0.6, 0.7, vY));
     float sh = shadowAt(vW, 0.0015) * cloudShadow(vW);
     float ndl = abs(dot(vN, uSunDir));
-    float back = pow(max(dot(-V, uSunDir), 0.0), 3.0);
-    vec3 col = alb * (uSunCol*2.4*ndl*sh*(0.25+0.75*vY) + vec3(0.26,0.34,0.48)*0.38*(0.2+0.8*vY));
-    float b2 = pow(max(dot(-V, uSunDir)*0.5 + 0.5, 0.0), 4.0);
-    col += alb * uSunCol * vec3(1.0, 0.90, 0.72) * (back*3.4 + b2*1.0) * sh * vY * vY;
+    float bd = max(dot(-V, uSunDir), 0.0);
+    // body: cool sky fill in the shade, little direct light (we are looking into the sun)
+    float rib = 1.0 - 0.35*exp(-vX*vX*40.0);                         // darker midrib
+    vec3 col = alb * rib * (uSunCol*1.6*ndl*sh*(0.3+0.7*vY) + vec3(0.20, 0.30, 0.52)*0.42*(0.25+0.75*vY));
+    // light through the thin blade edges and the seed heads: a crisp bright outline, the way backlit grass reads
+    float edge = smoothstep(0.55, 0.95, abs(vX));
+    float tr = (pow(bd, 6.0)*2.6 + pow(bd, 2.0)*0.4) * sh * smoothstep(0.15, 0.7, vY);
+    col += uSunCol * vec3(1.0, 0.86, 0.60) * tr * (edge*0.55 + 0.03 + vSeedT*smoothstep(0.62, 0.75, vY)*0.7) * (0.35 + 0.65*dry) * 0.45;
     gl_FragColor = vec4(atmo(col, vW), 1.0);
   }`, {}, { side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false;
@@ -473,7 +512,7 @@ function makeBalloon(b) {
   void main(){
     vUv = uv;
     float f = fract(uv.x*16.0);
-    float bulge = 1.0 + 0.028*(sin(f*3.14159) - 0.6) * smoothstep(0.02, 0.2, uv.y) * smoothstep(1.0, 0.85, uv.y);
+    float bulge = 1.0 + 0.042*(pow(sin(f*3.14159), 0.6) - 0.7) * smoothstep(0.02, 0.2, uv.y) * smoothstep(1.0, 0.85, uv.y);
     vec3 p = vec3(position.x*bulge, position.y, position.z*bulge);
     vec4 w = modelMatrix*vec4(p,1.0); vW = w.xyz;
     vN = normalize(mat3(modelMatrix)*normal);
@@ -499,28 +538,49 @@ function makeBalloon(b) {
     alb *= (0.93 + 0.12*hash11(pid*1.73)) * mix(0.82, 1.0, smoothstep(0.0, 0.45, vUv.y));
     alb *= 0.97 + 0.06*vnoise2(vec2(vUv.x*1600.0, vUv.y*900.0));               // weave
     vec3 B = normalize(cross(vN, vT));
-    vec2 wr = vec2(vnoise2(vec2(vUv.x*380.0, vUv.y*55.0 + g)), vnoise2(vec2(vUv.x*170.0 + 5.0, vUv.y*120.0))) - 0.5;
-    vec3 n = normalize(vN + vT*(f - 0.5)*0.55 + B*(fy - 0.5)*0.16 + (vT*wr.x + B*wr.y)*0.16);
     vec3 V = normalize(cameraPosition - vW);
+    vec3 N0 = normalize(vN);
+    bool inside = !gl_FrontFacing;
+    // fabric relief: each gore bulges between its load tapes, slack wrinkles run along the gore in the lower half,
+    // short tension creases radiate from the tapes
+    float slack = smoothstep(0.62, 0.15, vUv.y);
+    float wl = vnoise2(vec2(f*7.0 + g*3.1, vUv.y*26.0));
+    float wl2 = vnoise2(vec2(f*23.0 + g*1.7, vUv.y*70.0));
+    float crease = vnoise2(vec2(vUv.y*140.0, g*5.0)) * smoothstep(0.30, 0.0, min(f, 1.0 - f));
+    float wrk = (wl - 0.5)*(0.35 + 0.9*slack) + (wl2 - 0.5)*0.35*slack;
+    vec3 n = normalize(N0 + vT*((f - 0.5)*1.05 + wrk*0.9) + B*((fy - 0.5)*0.14 + (crease - 0.5)*0.25));
+    if (inside) n = -n;
     float ndl = dot(n, uSunDir), ndv = dot(n, V);
     float sh = shadowAt(vW, 0.0008);
-    float occ = mix(0.45, 1.0, smoothstep(0.0, 0.3, vUv.y));
-    vec3 L = uSunCol * 3.0 * max(ndl, 0.0) * sh;
-    vec3 amb = (vec3(0.28, 0.37, 0.55) * 0.30 * (0.45 + 0.55*n.y) + vec3(0.17, 0.12, 0.07)*0.45*max(-n.y, 0.0)) * occ;
-    // light through the fabric: only where the sun is behind the envelope; pale panels pass more than dark ones
-    float bd = max(dot(-V, uSunDir), 0.0);
-    float back = pow(bd, 14.0)*2.4 + pow(bd, 3.0)*0.35;
-    float thin = smoothstep(0.0, 0.6, -ndl);
-    float pass = pow(max(max(alb.r, max(alb.g, alb.b)), 0.0), 1.6);
-    vec3 trans = uSunCol * back * thin * 1.5 * pass * tape * tape * hseam;
-    vec3 inner = vec3(1.0, 0.52, 0.18) * uBurn * 3.2 * pow(1.0 - vUv.y, 1.6) * tape * pass;
+    float occ = mix(0.40, 1.0, smoothstep(0.0, 0.3, vUv.y));
+    float thick = (0.80 + 0.40*hash11(pid*1.73)) * tape * tape * hseam;        // panels differ, tapes and seams are opaque
+    float pass = pow(max(max(alb.r, max(alb.g, alb.b)), 0.0), 1.5);
     vec3 sat = alb / max(max(alb.r, max(alb.g, alb.b)), 1e-3);
-    vec3 col = alb * (L + amb) * tape * hseam + sat * sat * (trans + inner);
-    // rim: silhouette edges facing the low sun
-    float rim = pow(1.0 - abs(ndv), 4.0) * smoothstep(-0.25, 0.35, ndl) * sh;
-    col += uSunCol * vec3(1.0, 0.85, 0.65) * rim * 2.2 * (0.35 + 0.65*pass);
-    vec3 Hh = normalize(uSunDir + V);
-    col += uSunCol * 0.05 * pow(max(dot(n, Hh), 0.0), 18.0) * sh;
+    float bd = max(dot(-V, uSunDir), 0.0);
+    vec3 col;
+    if (!inside) {
+      vec3 L = uSunCol * 3.2 * max((ndl + 0.12)/1.12, 0.0) * sh;
+      vec3 amb = (vec3(0.18, 0.28, 0.52) * 0.34 * (0.45 + 0.55*n.y) + vec3(0.16, 0.11, 0.06)*0.40*max(-n.y, 0.0)) * occ;
+      // light through the fabric: the far side is sunlit, so the near side glows where it faces away from the sun;
+      // strongest along the line of sight to the sun, weaker toward the limb (longer, oblique path), never uniform
+      float lobe = pow(bd, 10.0)*1.9 + pow(bd, 3.0)*0.30;
+      float away = smoothstep(-0.15, 0.75, -ndl);
+      float limb = pow(max(abs(ndv), 0.0), 0.7);
+      vec3 trans = uSunCol * lobe * away * limb * 1.35 * pass * thick * (0.50 + 0.95*wl) * (0.8 + 0.4*wl2*slack);
+      vec3 inner = vec3(1.0, 0.52, 0.18) * uBurn * 2.6 * pow(1.0 - vUv.y, 1.8) * thick * pass;
+      col = alb * (L + amb) * tape * hseam * (0.70 + 0.6*wl) + sat * sat * (trans + inner);
+      // rim on the silhouette edge that faces the low sun
+      float rim = pow(1.0 - abs(ndv), 3.0) * smoothstep(-0.30, 0.45, ndl) * sh;
+      col += uSunCol * vec3(1.0, 0.84, 0.62) * rim * 2.6 * (0.35 + 0.65*pass);
+      vec3 Hh = normalize(uSunDir + V);
+      col += uSunCol * 0.09 * pow(max(dot(n, Hh), 0.0), 22.0) * sh;               // nylon sheen
+    } else {
+      // seen through the mouth: sunlit panels glow like stained glass, the burner warms the throat
+      float lit = smoothstep(-0.4, 0.8, dot(-n, uSunDir));
+      vec3 glow = uSunCol * sat * sat * pass * thick * (0.25 + 2.2*lit) * 0.9;
+      vec3 inner = vec3(1.0, 0.50, 0.16) * uBurn * 3.5 * pow(1.0 - vUv.y, 1.2) * pass;
+      col = glow + inner * sat + alb * vec3(0.05, 0.06, 0.08);
+    }
     gl_FragColor = vec4(atmo(col, vW), 1.0);
   }`, { uC1: { value: new THREE.Vector3(...b.c[0]) }, uC2: { value: new THREE.Vector3(...b.c[1]) }, uC3: { value: new THREE.Vector3(...b.c[2]) }, uBurn: { value: 0 } }, { side: THREE.DoubleSide });
   const env = new THREE.Mesh(ENV_GEO, em); env.layers.enable(1); env.frustumCulled = false; grp.add(env);
@@ -529,14 +589,39 @@ function makeBalloon(b) {
   /* glsl */`varying vec3 vW; varying vec3 vN; varying vec3 vP; uniform float uBurn;
   void main(){
     vec3 n = normalize(vN);
-    float weave = 0.75 + 0.25*sin(vP.y*55.0 + sin((vP.x+vP.z)*28.0)*1.6);
-    vec3 alb = vec3(0.30, 0.19, 0.09) * weave;
-    alb = mix(alb, vec3(0.10, 0.06, 0.04), smoothstep(0.50, 0.53, vP.y));
+    // wicker: over-under strands, a padded leather rim, darker corners
+    float u = abs(n.x) > 0.5 ? vP.z : vP.x;
+    float strand = sin(vP.y*70.0 + sign(sin(u*36.0))*1.57);
+    float weave = 0.62 + 0.38*smoothstep(-0.6, 0.9, strand) * (0.8 + 0.2*sin(u*36.0));
+    vec3 alb = vec3(0.32, 0.20, 0.09) * weave;
+    float rimB = smoothstep(0.40, 0.44, vP.y);
+    alb = mix(alb, vec3(0.075, 0.045, 0.03), rimB);
+    alb *= 1.0 - 0.45*smoothstep(0.62, 0.74, max(abs(vP.x), abs(vP.z)));
     float sh = shadowAt(vW, 0.0008);
-    vec3 col = alb * (uSunCol*3.0*max(dot(n, uSunDir), 0.0)*sh + vec3(0.27,0.35,0.50)*0.4 + vec3(1.0,0.55,0.2)*uBurn*0.6*max(n.y,0.0));
+    vec3 V = normalize(cameraPosition - vW);
+    float rim = pow(1.0 - abs(dot(n, V)), 3.0) * smoothstep(-0.3, 0.5, dot(n, uSunDir)) * sh;
+    vec3 col = alb * (uSunCol*3.0*max(dot(n, uSunDir), 0.0)*sh + vec3(0.20,0.30,0.52)*0.36 + vec3(1.0,0.55,0.2)*uBurn*0.9*max(n.y,0.0))
+             + uSunCol*vec3(1.0,0.8,0.55)*rim*0.8*(1.0 - rimB*0.6);
     gl_FragColor = vec4(atmo(col, vW), 1.0);
   }`, { uBurn: em.uniforms.uBurn });
-  const basket = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.1, 1.5), bm); basket.position.y = -5.0; basket.layers.enable(1); grp.add(basket);
+  const basket = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.1, 1.5, 1, 4, 1), bm); basket.position.y = -5.0; basket.layers.enable(1); grp.add(basket);
+  // steel: uprights from the basket corners to the burner frame, the frame, twin burner coils
+  const sm = mat(/* glsl */`varying vec3 vW; varying vec3 vN; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`,
+  /* glsl */`varying vec3 vW; varying vec3 vN; uniform float uBurn;
+  void main(){ vec3 n = normalize(vN); vec3 V = normalize(cameraPosition - vW); if (dot(n, V) < 0.0) n = -n;
+    float sh = shadowAt(vW, 0.0008); vec3 Hh = normalize(uSunDir + V);
+    vec3 alb = vec3(0.11, 0.11, 0.12);
+    vec3 col = alb*(uSunCol*2.6*max(dot(n,uSunDir),0.0)*sh + vec3(0.20,0.30,0.52)*0.5) + uSunCol*1.6*pow(max(dot(n,Hh),0.0),60.0)*sh
+             + uSunCol*vec3(1.0,0.8,0.55)*pow(1.0 - abs(dot(n,V)), 4.0)*1.4*sh + vec3(1.0,0.5,0.15)*uBurn*0.8*max(n.y,0.0);
+    gl_FragColor = vec4(atmo(col, vW), 1.0); }`, { uBurn: em.uniforms.uBurn });
+  for (let i = 0; i < 4; i++) {
+    const cx = (i & 1 ? 1 : -1) * 0.68, cz = (i & 2 ? 1 : -1) * 0.68;
+    const a = new THREE.Vector3(cx, -4.45, cz), b2 = new THREE.Vector3(cx * 0.5, -2.85, cz * 0.5);
+    const up = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, a.distanceTo(b2), 6), sm);
+    up.position.copy(a).add(b2).multiplyScalar(0.5); up.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b2.clone().sub(a).normalize()); up.layers.enable(1); grp.add(up);
+  }
+  for (const dx of [-0.2, 0.2]) { const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.45, 12), sm); coil.position.set(dx, -2.65, 0); coil.layers.enable(1); grp.add(coil); }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.035, 6, 24), sm); ring.rotation.x = Math.PI / 2; ring.position.y = -2.85; grp.add(ring);
   // ropes
   const lp = [];
   for (let i = 0; i < 8; i++) {
@@ -549,7 +634,7 @@ function makeBalloon(b) {
     `varying vec3 vW; void main(){ gl_FragColor = vec4(atmo(vec3(0.03,0.025,0.02), vW), 1.0); }`);
   const ropes = new THREE.LineSegments(lg, lm); grp.add(ropes);
   // burner frame
-  const fr = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.35, 10), bm); fr.position.y = -2.8; grp.add(fr);
+  
   // flame
   const fg = new THREE.ConeGeometry(0.42, 3.6, 16, 6, true); fg.translate(0, 1.8, 0);
   const fm = mat(/* glsl */`varying vec2 vUv; varying vec3 vW; uniform float uBurn;
@@ -572,8 +657,16 @@ function makeBalloon(b) {
 // ---------------------------------------------------------------- birds
 const FLOCK = 16;
 function makeBirds() {
-  const p = [0, 0, 0.18, 0, 0, -0.18, -0.55, 0.0, 0.05, 0, 0, 0.18, 0, 0, -0.18, 0.55, 0.0, 0.05];
-  const side = [0, 0, -1, 0, 0, 1];
+  const p = [], side = [];
+  const tri = (a, b, c, sa, sb, sc) => { p.push(...a, ...b, ...c); side.push(sa, sb, sc); };
+  for (const k of [-1, 1]) {
+    tri([0, 0, 0.30], [k * 0.07, 0.01, 0.02], [0, 0, -0.24], 0, 0, 0);                       // body
+    tri([0, 0.02, 0.32], [0, k * 0.07, 0.0], [0, 0, -0.26], 0, 0, 0);                        // body depth (reads edge-on)
+    tri([0, 0, -0.18], [k * 0.13, 0, -0.42], [0, 0, -0.36], 0, 0, 0);                         // tail fan
+    tri([k * 0.05, 0, 0.12], [k * 0.05, 0, -0.10], [k * 0.38, 0, 0.02], k * 0.1, k * 0.1, k * 1);   // inner wing
+    tri([k * 0.05, 0, -0.10], [k * 0.38, 0, -0.08], [k * 0.38, 0, 0.02], k * 0.1, k * 1, k * 1);
+    tri([k * 0.38, 0, 0.02], [k * 0.38, 0, -0.08], [k * 0.80, 0, -0.16], k * 1, k * 1, k * 2);     // outer wing, swept back
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   g.setAttribute('aSide', new THREE.Float32BufferAttribute(side, 1));
@@ -585,8 +678,9 @@ function makeBirds() {
       #endif
       float ph = fract(sin(dot(im[3].xz, vec2(3.1, 7.7)))*91.7)*6.28;
       vec3 p = position;
-      float flap = sin(uTime*10.0 + ph)*0.6;
-      p.y += abs(aSide)*sin(flap)*0.55*abs(p.x)/0.55;
+      float fl = sin(uTime*9.0 + ph), fl2 = sin(uTime*9.0 + ph - 0.7);
+      float s = abs(aSide);
+      p.y += abs(p.x)*0.22 + min(s, 1.0)*fl*0.42*abs(p.x)/0.38 + max(s - 1.0, 0.0)*fl2*0.38;
       vec4 w = modelMatrix*im*vec4(p*1.0, 1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
     `varying vec3 vW; void main(){ gl_FragColor = vec4(atmo(vec3(0.02,0.018,0.016) + uSunCol*0.03, vW), 1.0); }`, {}, { side: THREE.DoubleSide });
   const mesh = new THREE.InstancedMesh(g, m, FLOCK); mesh.frustumCulled = false;
@@ -671,7 +765,7 @@ export function updateWorld(W, T, shot) {
   // birds: pure function of T, placed by the shot
   if (shot.flock) {
     const f = shot.flock(T); const pts = flockAt(T, f.c, f.v, []);
-    pts.forEach((p, i) => { _o.position.copy(p); _o.rotation.set(0, Math.atan2(f.v.x, f.v.z), 0); _o.scale.setScalar(f.s || 1); _o.updateMatrix(); W.birds.setMatrixAt(i, _o.matrix); });
+    pts.forEach((p, i) => { _o.position.copy(p); _o.rotation.set(-0.25 + 0.15 * Math.sin(T * 1.7 + i), Math.atan2(f.v.x, f.v.z), 0.35 * Math.sin(T * 0.9 + i * 1.3)); _o.scale.setScalar(f.s || 1); _o.updateMatrix(); W.birds.setMatrixAt(i, _o.matrix); });
     W.birds.instanceMatrix.needsUpdate = true; W.birds.visible = true;
   } else W.birds.visible = false;
 }
