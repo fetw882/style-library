@@ -72,43 +72,65 @@ const SHOTS = [
     cam: (T, u) => { const x = WIDE.x0 + WIDE.vx * T, z = WIDE.z; const p = V(x, gy(x, z) + WIDE.h + 0.35 * T, z);
       const h = heroAt(T); return { pos: p, look: V(h.x - 46 + 2.5 * T, h.y + 3, h.z - 40), focus: p.distanceTo(h) }; } },
   // 2. low lateral track through grass: the blades are sharp first, then focus racks to the back-lit balloon
-  { name: 'grass-track', t0: 4, t1: 8, streak: 0.35, fov: 26, dof: [70, 175, 16], mb: 0.5, mbMax: 0.5, exp: 0.95, shaft: 2.4, shth: 0.8, hand: 0.6, grass: true,
-    fog: [0.00025, 12.0, 0.8e-4, 0.10],
-    shadow: (T) => V(0, gy(0, HERO_Z + 150), HERO_Z + 150), shadowSize: 120,
-    cam: (T, u) => { const x = -8 + 14 * u; const z = HERO_Z + 176; const p = V(x, gy(x, z) + 0.42, z);
-      const f = rack(2.6, p.distanceTo(ENV_C(T)), smooth(0.22, 0.55, u));
-      const lk = ENV_C(T); lk.y = p.y + (lk.y - p.y) * 0.80; return { pos: p, look: lk, focus: f }; } },
+  { name: 'grass-track', t0: 4, t1: 8, streak: 0.25, fov: 22, dof: [80, 140, 14], mb: 0.4, mbMax: 0.45, exp: 1.02, shaft: 2.4, shth: 0.8, hand: 0.45, grass: false,
+    fog: [0.00018, 10.0, 0.45e-4, 0.07],
+    shadow: (T) => V(0, gy(0, HERO_Z + 140), HERO_Z + 140), shadowSize: 110,
+    cam: (T, u) => {
+      // LOW angle: lens ~0.4 m above ground, looking UP at the balloon so the near bank is only a soft dark strip at the bottom
+      const x = -5 + 10 * u; const z = HERO_Z + 148; const p = V(x, gy(x, z) + 0.40, z);
+      const lk = ENV_C(T).clone();
+      // force an upward look — balloon large in the upper frame; never another valley wide like the opener
+      lk.y = Math.max(lk.y, p.y + 9);   // a soft dark strip of near ground stays at the bottom edge
+      return { pos: p, look: lk, focus: p.distanceTo(ENV_C(T)) };
+    } },
   // 3. crane: from under the basket looking up into the lit mouth, rising and swinging until the sun sits on the shoulder
-  { name: 'crane-up', t0: 8, t1: 11.5, fov: 40, dof: [36, 28, 9], exp: 0.92, shaft: 2.6, shth: 0.85, hand: 0.35, streak: 0.45,
+  { name: 'crane-up', t0: 8, t1: 11.5, fov: 26, dof: [16, 55, 4], exp: 1.10, shaft: 1.5, shth: 0.9, hand: 0.15, streak: 0.0,
     shadow: (T) => heroAt(T), shadowSize: 40,
     cam: (T, u) => { const h = heroAt(T), C = ENV_C(T); const e = smooth(0, 1, u);
-      const sd = SUNV().clone().applyAxisAngle(V(0, 1, 0), -0.24);
-      const p0 = h.clone().add(V(-5, -15, 13)), p1 = C.clone().addScaledVector(sd, -34).add(V(0, -1.5, 0));
-      const mid = p0.clone().lerp(p1, 0.5).add(V(-10, 0, 6));
+      const sd = SUNV().clone().applyAxisAngle(V(0, 1, 0), -0.30);
+      // stay >= ~65 m from envelope centre so the full sphere fits under 26° vFOV; diagonal-below, never straight up the throat
+      const p0 = C.clone().add(V(-28, -16, 58));
+      const p1 = C.clone().addScaledVector(sd, -72).add(V(10, -8, 8));
+      const mid = p0.clone().lerp(p1, 0.5).add(V(-10, -4, 6));
       const p = p0.clone().multiplyScalar((1 - e) * (1 - e)).addScaledVector(mid, 2 * e * (1 - e)).addScaledVector(p1, e * e);
-      const lk = h.clone().add(V(0, -1.5, 0)).lerp(C.clone().add(V(0, 1, 0)), smooth(0.05, 0.85, u));
+      const lk = C.clone().add(V(0, -3.5 + 1.5 * e, 0));   // always mid-gore; burner still readable early because we start low-diagonal
       return { pos: p, look: lk, focus: p.distanceTo(lk) }; } },
   // 4. long-lens orbit: half a turn round the balloon, ridges behind in layers, a flock crossing the foreground
-  { name: 'orbit', t0: 11.5, t1: 15, streak: 0.2, fov: 24, dof: [90, 92, 12], exp: 1.22, shaft: 2.4, shth: 0.85, hand: 0.3, mbMax: 1.5,
-    shadow: (T) => heroAt(T).setY(gy(HERO_X, HERO_Z)), shadowSize: 220,
-    flock: (T) => { const c = ENV_C(14.2); const a = -0.30 + 1.15 * 0.75; const cp = c.clone().add(V(Math.sin(a) * 92, 6, Math.cos(a) * 92));
-      const mid = c.clone().lerp(cp, 0.66).add(V(0, 2.5, 0)); const v = V(-8.5, 0.6, 5.3); return { c: mid.addScaledVector(v, T - 14.25), v, s: 2.4 }; },   // the flock crosses in front of the glowing envelope
-    cam: (T, u) => { const c = ENV_C(T); const a = -0.30 + 1.15 * u; const p = c.clone().add(V(Math.sin(a) * 92, 9 - 4 * u, Math.cos(a) * 92));
-      return { pos: p, look: c.clone().add(V(0, -5.0, 0)), focus: 90 }; } },
+  { name: 'orbit', t0: 11.5, t1: 15, streak: 0.32, fov: 26, dof: [30, 95, 5], exp: 1.32, shaft: 3.0, shth: 0.70, hand: 0.2, mbMax: 0.6,
+    tint: [1.04, 1.02, 1.02], punch: 0.50,
+    fog: [0.00018, 17.0, 0.35e-4, 0.07],
+    hideFar: true,
+    shadow: (T) => heroAt(T).setY(gy(HERO_X, HERO_Z)), shadowSize: 240,
+    cam: (T, u) => { const c = ENV_C(T); const sd = SUNV();
+      // stay on the sun side and look nearly level — sky + horizon in frame, envelope rim-lit, not a top-down map
+      const a = -0.35 + 0.95 * u;
+      const side = V(Math.cos(a), 0, -Math.sin(a));
+      const p = c.clone().addScaledVector(sd, -92).addScaledVector(side, 38).add(V(0, 11 + 2 * u, 0));
+      const look = c.clone().add(V(0, 5.5, 0)).addScaledVector(sd, -6);  // a hair past the balloon toward the sun
+      return { pos: p, look, focus: p.distanceTo(c) }; } },
   // 5. push through the pine grove on a long lens: shafts between the trunks, the balloon framed in the lane
-  { name: 'through-trees', t0: 15, t1: 17.75, streak: 0.35, fov: 16.5, dof: [90, 330, 18], exp: (u) => 0.95 - 0.30 * smooth(0.55, 0.95, u),   // iris down as the sun clears the trunks
-    shaft: 9.0, shth: 0.45, hand: 0.5, motes: true, punch: 0.3,
+  { name: 'through-trees', t0: 15, t1: 17.75, streak: 0.28, fov: 17.5, dof: [70, 280, 12], exp: (u) => 0.88 - 0.12 * smooth(0.50, 0.95, u),
+    shaft: 8.5, shth: 0.50, hand: 0.4, motes: true, punch: 0.2,
     shadow: (T, c) => c.pos.clone().add(V(-6, 0, -18)), shadowSize: 70,
-    cam: (T, u) => { const q = GROVE_A.clone().lerp(GROVE_B, u * 0.62); const p = V(q.x, gy(q.x, q.y) + 2.0 + 0.5 * u, q.y);
-      const bd = ENV_C(T).sub(p).normalize(); const ld = bd.multiplyScalar(0.58).addScaledVector(SUNV(), 0.42).normalize();   // frame the balloon and the sun together
-      return { pos: p, look: p.clone().addScaledVector(ld, 100), focus: p.distanceTo(ENV_C(T)) }; } },
+    cam: (T, u) => {
+      // restore the pine corridor: start inside the grove so trunks frame left and right
+      const q = GROVE_A.clone().lerp(GROVE_B, u * 0.58); const p = V(q.x, gy(q.x, q.y) + 1.9 + 0.45 * u, q.y);
+      const bd = ENV_C(T).sub(p).normalize();
+      // bias toward the balloon so the sun does not erase the right-hand trunks; shafts still read
+      const wb = 0.72 + 0.12 * smooth(0.6, 1.0, u); const ld = bd.multiplyScalar(wb).addScaledVector(SUNV(), 1 - wb).normalize();   // drift off the near right crown late in the shot
+      return { pos: p, look: p.clone().addScaledVector(ld, 100), focus: p.distanceTo(ENV_C(T)) };
+    } },
   // 6. reverse dolly zoom: the camera closes in while the lens widens; the valley and the sun open up behind, ground stays in frame
-  { name: 'dolly-zoom', t0: 17.75, t1: 21, fov: 40, dof: [26, 60, 8], exp: 1.0, shaft: 3.0, shth: 0.75, hand: 0.15, streak: 0.45, motes: false,
+  { name: 'dolly-zoom', t0: 17.75, t1: 21, fov: 40, dof: [18, 75, 5], exp: 1.18, shaft: 4.0, shth: 0.60, hand: 0.12, streak: 0.40, motes: false,
+    tint: [1.08, 1.02, 0.95], punch: 0.55,
+    fog: [0.00015, 18.0, 0.3e-4, 0.06],
+    hideFar: true,
     shadow: (T) => heroAt(T), shadowSize: 80,
-    cam: (T, u) => { const c = ENV_C(T); const e = u * u * (3 - 2 * u) * 0.4 + u * 0.6; const D = lerp(210, 62, e);
-      const dir = V(-0.20, -0.035, 1).normalize(); const p = c.clone().addScaledVector(dir, D);
-      const fov = 2 * Math.atan(23.5 / D) * 180 / Math.PI;
-      return { pos: p, look: c.clone().add(V(0, -4.5, 0)), fov, focus: D }; } },
+    cam: (T, u) => { const c = ENV_C(T); const e = u * u * (3 - 2 * u) * 0.4 + u * 0.6; const D = lerp(195, 70, e);
+      // sit more in the sun's direction so the envelope keeps a rim; valley keeps light/dark, not a grey wash
+      const dir = V(-0.12, -0.04, 1).normalize(); const p = c.clone().addScaledVector(dir, D);
+      const fov = 2 * Math.atan(24.0 / D) * 180 / Math.PI;
+      return { pos: p, look: c.clone().add(V(0, -1.5, 0)), fov, focus: D }; } },
 ];
 const DUR = SHOTS[SHOTS.length - 1].t1;
 function shotAt(T) { for (const s of SHOTS) if (T < s.t1) return s; return SHOTS[SHOTS.length - 1]; }
@@ -146,7 +168,7 @@ function frame(T) {
   W0.balloons.forEach((g) => g.children[0].layers[s.noBShadow ? 'disable' : 'enable'](1));
   renderShadow(s.shadow(T, c), s.shadowSize || 100);
   sunWorld.copy(cam.position).addScaledVector(U.uSunDir.value, 10000);
-  const fade = Math.min(smooth(0, 0.6, T), 1 - smooth(DUR - 0.55, DUR - 0.02, T));   // short fade: the ground is still there until the last frames
+  const fade = Math.min(smooth(0, 0.6, T), 1 - smooth(DUR - 0.85, DUR - 0.05, T));   // fade starts later so the lit valley is still readable at ~20.2s
   post.render(W0.scene, cam, prevVP, { ...s, exp: typeof s.exp === 'function' ? s.exp(u) : s.exp, dof: [s.dof[0], c.focus ?? s.dof[1], s.dof[2]], sunWorld, sunDir: U.uSunDir.value, frame: Math.floor(T * 24), fade });
   if (Q.get('dbg')) post.debug(Q.get('dbg'));
 }

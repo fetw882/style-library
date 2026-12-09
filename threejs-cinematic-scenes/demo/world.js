@@ -181,28 +181,29 @@ function makeTerrain() {
     n = normalize(n + vec3(h0-hx, 0.0, h0-hz)*1.6*fd);
     float slope = 1.0 - n.y;
     float dR = abs(vW.z - riverZ(vW.x));
-    float big = fbm2(vW.xz/90.0), mid = vnoise2(vW.xz/9.0), fine = vnoise2(vW.xz*0.9);
+    float big = fbm2(vW.xz/110.0), mid = fbm2(vW.xz/28.0), fine = vnoise2(vW.xz*0.55);
     vec3 meadow = mix(vec3(0.115, 0.135, 0.045), vec3(0.30, 0.235, 0.085), smoothstep(0.38, 0.70, big));
-    meadow *= 0.78 + 0.44*mid*(0.7+0.3*fine);
-    float fieldId = floor((vW.x*0.8 + vW.z*0.6)/38.0 + fbm2(vW.xz/400.0)*3.0);
-    float strip = fract((vW.x*0.6 - vW.z*0.8)/5.5 + hash11(fieldId)*7.0);
-    meadow *= mix(1.0, 0.86 + 0.28*smoothstep(0.35, 0.65, strip), smoothstep(0.55, 0.62, hash11(fieldId*3.1)) * fd);   // mown strips in some fields
-    meadow *= mix(1.0, 0.70 + 0.5*hash11(fieldId*7.7), 0.6);                                                           // field-to-field patchwork
-    meadow = mix(meadow, vec3(0.05, 0.07, 0.035), smoothstep(0.62, 0.75, vnoise2(vW.xz/45.0 + 2.0))*0.6);                // damp hollows
+    meadow *= 0.86 + 0.28*mid*(0.75+0.25*fine);
+    // organic breakup only — large soft blotches, never a field grid
+    meadow *= mix(0.90, 1.08, smoothstep(0.2, 0.8, fbm2(vW.xz/70.0)));
+    meadow = mix(meadow, vec3(0.05, 0.07, 0.035), smoothstep(0.62, 0.75, vnoise2(vW.xz/45.0 + 2.0))*0.45);
+    meadow *= 0.94 + 0.12*vnoise2(vW.xz*1.6);
     vec3 forestFloor = vec3(0.06, 0.065, 0.035);
     float ff = smoothstep(0.52, 0.60, fbm2(vW.xz/520.0 + 11.0));
     vec3 alb = mix(meadow, forestFloor, ff*0.8);
     vec3 rock = vec3(0.20, 0.185, 0.17) * (0.8 + 0.4*mid);
     alb = mix(alb, rock, smoothstep(0.22, 0.45, slope));
-    alb = mix(alb, vec3(0.07, 0.065, 0.05), exp(-pow(dR/16.0, 2.0)));
+    alb = mix(alb, vec3(0.07, 0.065, 0.05), exp(-pow(dR/28.0, 2.0))*0.7);
     float sh = vSh * shadowAt(vW, 0.0012) * cloudShadow(vW);
     float ndl = max(dot(n, uSunDir), 0.0);
-    vec3 L = uSunCol * 3.1 * ndl * sh;
-    vec3 amb = vec3(0.20, 0.30, 0.52) * 0.55 * (0.55 + 0.45*n.y) + uSunCol*vec3(0.16,0.12,0.08)*0.12;
+    vec3 L = uSunCol * 4.0 * pow(ndl, 0.85) * sh;
+    vec3 amb = vec3(0.24, 0.36, 0.60) * 0.90 * (0.45 + 0.55*n.y) + uSunCol*vec3(0.22,0.15,0.08)*0.22;
+    // sky-bounce fill so backlit valleys keep readable cool colour instead of crushing to mud
+    amb += vec3(0.10, 0.16, 0.28) * 0.55 * max(0.15, n.y);
     vec3 col = alb * (L + amb);
-    // grazing sheen of dry grass toward the sun
     vec3 V = normalize(cameraPosition - vW);
-    col += alb * uSunCol * pow(max(dot(-V, uSunDir), 0.0), 6.0) * 0.9 * sh * (1.0 - slope);
+    // soft grazing sheen — lower power so it does not paint parallel bright bands across the hills
+    col += alb * uSunCol * pow(max(dot(-V, uSunDir), 0.0), 3.5) * 0.45 * sh * (1.0 - slope);
     gl_FragColor = vec4(atmo(col, vW), 1.0);
   }`);
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false;
@@ -265,26 +266,27 @@ function jitter(g, amt, seed) {
 }
 function pineGeo(seed) {
   const parts = [];
-  const tr = new THREE.CylinderGeometry(0.16, 0.30, 7, 7, 1, true); tr.translate(0, 3.0, 0);
+  const tr = new THREE.CylinderGeometry(0.16, 0.30, 7, 8, 1, true); tr.translate(0, 3.0, 0);
   const t2 = tr.toNonIndexed(); t2.userData = { part: 0, h0: 0, y0: 0, hs: 14 }; parts.push(t2);
-  const layers = 6;
+  const layers = 9;
   for (let i = 0; i < layers; i++) {
-    const f = i / (layers - 1), r = lerp(3.0, 0.7, f), h = lerp(4.6, 2.6, f), y = lerp(2.6, 11.4, f);
-    let c = new THREE.ConeGeometry(r, h, 9, 2, true); c.translate(0, y + h / 2, 0);
-    c = jitter(c, r * 0.42, seed * 31 + i);
+    const f = i / (layers - 1), r = lerp(3.1, 0.55, f), h = lerp(3.8, 2.0, f), y = lerp(2.2, 11.6, f);
+    // 18 radial segs + heavy jitter so the silhouette is a soft brush, not a sharp cone
+    let c = new THREE.ConeGeometry(r, h, 18, 3, true); c.translate(0, y + h / 2, 0);
+    c = jitter(c, r * 0.58, seed * 31 + i);
     c.userData = { part: 1, h0: 0, y0: 0, hs: 14 }; parts.push(c);
   }
   return mergeGeos(parts);
 }
 function tallPineGeo(seed) {
   const parts = [];
-  const tr = new THREE.CylinderGeometry(0.22, 0.42, 16, 8, 1, true); tr.translate(0, 7.5, 0);
+  const tr = new THREE.CylinderGeometry(0.22, 0.42, 16, 10, 1, true); tr.translate(0, 7.5, 0);
   const t2 = tr.toNonIndexed(); t2.userData = { part: 0, h0: 0, y0: 0, hs: 21 }; parts.push(t2);
-  const layers = 6;
+  const layers = 9;
   for (let i = 0; i < layers; i++) {
-    const f = i / (layers - 1), r = lerp(2.9, 0.8, f), h = lerp(3.6, 2.4, f), y = lerp(9.0, 18.2, f);
-    let c = new THREE.ConeGeometry(r, h, 9, 2, true); c.translate(0, y + h / 2, 0);
-    c = jitter(c, r * 0.5, seed * 37 + i);
+    const f = i / (layers - 1), r = lerp(3.0, 0.6, f), h = lerp(3.2, 1.9, f), y = lerp(8.6, 18.4, f);
+    let c = new THREE.ConeGeometry(r, h, 18, 3, true); c.translate(0, y + h / 2, 0);
+    c = jitter(c, r * 0.62, seed * 37 + i);
     c.userData = { part: 1, h0: 0, y0: 0, hs: 21 }; parts.push(c);
   }
   return mergeGeos(parts);
@@ -348,6 +350,13 @@ function treeMat(kind) {
     vec3 col = alb * (L*(1.0 - 0.4*bush) + amb) + alb * tr * 2.0;
     float rimT = pow(1.0 - abs(dot(n, V)), 3.0) * pow(max(dot(-V, uSunDir), 0.0), 2.0) * sh * vPart;
     col += uSunCol * vec3(1.0, 0.85, 0.6) * rimT * 0.35 * (0.5 + clump);
+    // break the polygonal cone silhouette: thin the crown edge with noise so it reads as needles, not a hard triangle
+    if (vPart > 0.5) {
+      float edge = 1.0 - abs(dot(n, V));
+      float needle = vnoise3(vW * 4.2 + vSeed * 9.0);
+      float needle2 = vnoise3(vW * 9.0 + 3.0);
+      if (edge > 0.62 && needle * needle2 < mix(0.18, 0.62, smoothstep(0.62, 0.96, edge))) discard;
+    }
     gl_FragColor = vec4(atmo(col, vW), 1.0);
   }`, { uWind: { value: 1 } });
 }
@@ -378,7 +387,7 @@ function placeTrees() {
   }
   // the grove for the push through the trees: dense, with a clear lane down the middle
   for (let k = 0; k < 1400; k++) {
-    const t = -30 + r() * 88, side = (r() < 0.5 ? -1 : 1), off = 4.6 + Math.max(0, t - 20) * 0.10 + Math.pow(r(), 1.5) * 38;
+    const t = -30 + r() * 88, side = (r() < 0.5 ? -1 : 1), off = 5.2 + Math.max(0, t - 20) * 0.10 + Math.pow(r(), 1.5) * 36;
     const x = groveA.x + segD.x * t - segD.y * off * side, z = groveA.y + segD.y * t + segD.x * off * side;
     let clash = false;
     for (const q of grove) if (Math.abs(q[0] - x) < 3.2 && Math.abs(q[2] - z) < 3.2) { clash = true; break; }
@@ -400,6 +409,7 @@ function placeTrees() {
   // the foreground of the opening shot: a few pines on the knoll at frame left, one bush at frame right
   const fg = [[-24, -42, 1.25], [-31, -36, 1.05], [-19, -55, 0.95], [-36, -50, 1.15], [-28, -64, 0.9]];
   for (const [dx, dz, sc] of fg) { const x = WIDE.x0 + 14 + dx, z = WIDE.z + dz; pines.push([x, H(x, z) - 0.3, z, sc, dx * 0.7]); }
+  // no near-lens bank: the low shot's foreground is only the out-of-focus ground at the very bottom edge
   return { pines, broads, grove };
 }
 function instanced(geo, material, list) {
@@ -411,8 +421,8 @@ function instanced(geo, material, list) {
 
 // ---------------------------------------------------------------- grass for the low track
 function makeGrass() {
-  const seg = 10, pos = [], hgt = [];
-  for (let i = 0; i < seg; i++) {   // unit strip; the vertex shader gives it a blade or a stem-with-seed-head width profile
+  const seg = 14, pos = [], hgt = [];
+  for (let i = 0; i < seg; i++) {
     const y0 = i / seg, y1 = (i + 1) / seg;
     pos.push(-1, y0, 0, 1, y0, 0, -1, y1, 0, 1, y0, 0, 1, y1, 0, -1, y1, 0);
     hgt.push(y0, y0, y1, y0, y1, y1);
@@ -420,53 +430,60 @@ function makeGrass() {
   const g = new THREE.InstancedBufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('aY', new THREE.Float32BufferAttribute(hgt, 1));
-  const r = mulberry(99), N = 300000, off = new Float32Array(N * 4);
+  const r = mulberry(99), N = 280000, off = new Float32Array(N * 4);
   for (let i = 0; i < N; i++) {
-    const nearL = i < 90000;
-    const x = nearL ? -24 + r() * 42 : -42 + r() * 74, z = nearL ? HERO_Z + 163 + r() * 11.2 : HERO_Z + 136 + r() * 38.4;  // keep 1.8 m clear in front of the lens
-    off[i * 4] = x; off[i * 4 + 1] = H(x, z) - 0.05; off[i * 4 + 2] = z; off[i * 4 + 3] = r();
+    // sparse near the lens (dark silhouettes with gaps); denser further back
+    const nearL = i < 45000;
+    const midL = !nearL && i < 140000;
+    let x, z;
+    if (nearL) { x = -14 + r() * 26; z = HERO_Z + 170 + r() * 7.5; }
+    else if (midL) { x = -28 + r() * 48; z = HERO_Z + 155 + r() * 18; }
+    else { x = -40 + r() * 70; z = HERO_Z + 138 + r() * 34; }
+    off[i * 4] = x; off[i * 4 + 1] = H(x, z) - 0.03; off[i * 4 + 2] = z; off[i * 4 + 3] = r();
   }
   g.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4));
   g.instanceCount = N;
   const m = mat(/* glsl */`
   attribute float aY; attribute vec4 aOff;
-  varying vec3 vW; varying float vY; varying float vSeed; varying vec3 vN; varying float vX; varying float vSeedT;
+  varying vec3 vW; varying float vY; varying float vSeed; varying vec3 vN; varying float vX;
   void main(){
     float s = aOff.w;
-    float hgt = mix(0.30, 0.95, fract(s*7.13)) * (0.8 + 0.4*vnoise2(aOff.xz*0.2));
+    float hgt = mix(0.55, 1.35, fract(s*7.13)) * (0.88 + 0.25*vnoise2(aOff.xz*0.2));
     float a = s * 6.2831;
-    float seed = step(0.62, fract(s*19.3));                  // about a third are seed stems
     float y = position.y;
-    float wb = 0.030*(1.0 - y*0.92);                                          // flat blade, tapering
-    float ws = y < 0.62 ? 0.006 : 0.006 + 0.030*pow(sin(3.14159*(y - 0.62)/0.38), 0.7);   // stem + spikelet head
-    float wd = mix(wb, ws, seed);
-    vX = position.x; vSeedT = seed;
-    vec3 p = vec3(position.x*wd*cos(a), 0.0, position.x*wd*sin(a));
-    float bend = (0.25 + 0.4*fract(s*3.7)) * aY*aY;
-    float gust = sin(uTime*1.7 + aOff.x*0.35 + aOff.z*0.12)*0.5 + 0.5*sin(uTime*3.1 + s*20.0)*0.3;
+    // hair-thin blade — DOF must not turn this into a paper triangle
+    float dist0 = length(aOff.xyz - cameraPosition);
+    float farish = smoothstep(3.0, 12.0, dist0);
+    float wd = mix(0.0040, 0.0085, farish) * (1.0 - y*0.90) * (0.75 + 0.5*fract(s*11.3));
+    float curl = (0.025 + 0.05*fract(s*5.1)) * sin(y * 3.2) * (0.6 + 0.8*farish);
+    vX = position.x;
+    vec3 p = vec3(position.x*wd*cos(a) + curl*cos(a+1.57), 0.0, position.x*wd*sin(a) + curl*sin(a+1.57));
+    float bend = (0.22 + 0.40*fract(s*3.7)) * aY*aY;
+    float gust = sin(uTime*1.7 + aOff.x*0.35 + aOff.z*0.12)*0.5 + 0.45*sin(uTime*3.1 + s*20.0)*0.3;
     vec2 dir = normalize(vec2(cos(s*40.0), sin(s*40.0)) + vec2(0.8, 0.2));
-    p.xz += dir * (bend + gust*0.18*aY*aY) * hgt;
+    p.xz += dir * (bend + gust*0.16*aY*aY) * hgt;
     p.y = position.y * hgt;
     vec3 w = aOff.xyz + p;
-    vW = w; vY = aY; vSeed = s; vN = normalize(vec3(-sin(a), 0.6, cos(a)));
+    vW = w; vY = aY; vSeed = s; vN = normalize(vec3(-sin(a), 0.5, cos(a)));
     gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
   }`, /* glsl */`
-  varying vec3 vW; varying float vY; varying float vSeed; varying vec3 vN; varying float vX; varying float vSeedT;
+  varying vec3 vW; varying float vY; varying float vSeed; varying vec3 vN; varying float vX;
   void main(){
     vec3 V = normalize(cameraPosition - vW);
-    float dry = smoothstep(0.25, 0.85, fract(vSeed*13.7)*0.6 + vY*0.45);
-    vec3 alb = mix(vec3(0.045, 0.070, 0.030), vec3(0.20, 0.16, 0.065), dry);
-    alb = mix(alb, vec3(0.30, 0.22, 0.10), vSeedT*smoothstep(0.6, 0.7, vY));
+    float dist = length(vW - cameraPosition);
+    float nearFac = smoothstep(2.2, 10.0, dist);          // near = silhouette, far = a little colour
+    // cool dark leaf — never cream / parchment
+    vec3 alb = mix(vec3(0.018, 0.038, 0.022), vec3(0.04, 0.07, 0.030), fract(vSeed*13.7)*0.4 + vY*0.2);
+    alb *= mix(0.45, 1.0, nearFac);
     float sh = shadowAt(vW, 0.0015) * cloudShadow(vW);
     float ndl = abs(dot(vN, uSunDir));
     float bd = max(dot(-V, uSunDir), 0.0);
-    // body: cool sky fill in the shade, little direct light (we are looking into the sun)
-    float rib = 1.0 - 0.35*exp(-vX*vX*40.0);                         // darker midrib
-    vec3 col = alb * rib * (uSunCol*1.6*ndl*sh*(0.3+0.7*vY) + vec3(0.20, 0.30, 0.52)*0.42*(0.25+0.75*vY));
-    // light through the thin blade edges and the seed heads: a crisp bright outline, the way backlit grass reads
-    float edge = smoothstep(0.55, 0.95, abs(vX));
-    float tr = (pow(bd, 6.0)*2.6 + pow(bd, 2.0)*0.4) * sh * smoothstep(0.15, 0.7, vY);
-    col += uSunCol * vec3(1.0, 0.86, 0.60) * tr * (edge*0.55 + 0.03 + vSeedT*smoothstep(0.62, 0.75, vY)*0.7) * (0.35 + 0.65*dry) * 0.45;
+    float rib = 1.0 - 0.45*exp(-vX*vX*80.0);
+    vec3 col = alb * rib * (uSunCol*0.9*ndl*sh*(0.2+0.8*vY) + vec3(0.16, 0.26, 0.48)*0.65*(0.35+0.65*vY));
+    // cool hairline rim only when the blade is mid/far — near blades stay dark silhouettes
+    float edge = smoothstep(0.82, 0.999, abs(vX));
+    float tr = pow(bd, 11.0)*1.4 * smoothstep(0.35, 0.92, vY) * pow(nearFac, 1.5);
+    col += uSunCol * vec3(0.70, 0.78, 0.85) * tr * edge * 0.55;
     gl_FragColor = vec4(atmo(col, vW), 1.0);
   }`, {}, { side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false;
@@ -512,7 +529,7 @@ function makeBalloon(b) {
   void main(){
     vUv = uv;
     float f = fract(uv.x*16.0);
-    float bulge = 1.0 + 0.042*(pow(sin(f*3.14159), 0.6) - 0.7) * smoothstep(0.02, 0.2, uv.y) * smoothstep(1.0, 0.85, uv.y);
+    float bulge = 1.0 + 0.055*(pow(sin(f*3.14159), 0.55) - 0.7) * smoothstep(0.02, 0.2, uv.y) * smoothstep(1.0, 0.85, uv.y);
     vec3 p = vec3(position.x*bulge, position.y, position.z*bulge);
     vec4 w = modelMatrix*vec4(p,1.0); vW = w.xyz;
     vN = normalize(mat3(modelMatrix)*normal);
@@ -525,17 +542,17 @@ function makeBalloon(b) {
     float g = floor(vUv.x*16.0), f = fract(vUv.x*16.0);
     vec3 alb = mod(g, 2.0) < 0.5 ? uC1 : uC2;
     float band = smoothstep(0.495, 0.50, vUv.y) * smoothstep(0.605, 0.60, vUv.y);
-    // a row of diamonds in the band
-    float dm = abs(f - 0.5)*2.0 + abs((vUv.y - 0.55)/0.05);
-    alb = mix(alb, uC3, band);
-    alb = mix(alb, uC2*1.05, band * step(dm, 0.75) * step(0.5, mod(g, 2.0)));
-    alb = mix(alb, uC1, band * step(dm, 0.75) * step(mod(g, 2.0), 0.5) );
+    // soft equatorial band with irregular paint wear — not a printed diamond sticker
+    float wear = vnoise2(vec2(f*6.0 + g*1.7, (vUv.y - 0.55)*40.0));
+    alb = mix(alb, uC3 * (0.85 + 0.25*wear), band * (0.75 + 0.25*wear));
+    alb = mix(alb, mix(uC1, uC2, step(0.5, mod(g, 2.0))) * 0.92, band * smoothstep(0.55, 0.85, wear) * 0.35);
     alb = mix(alb, uC3, smoothstep(0.92, 0.925, vUv.y));
     alb = mix(alb, uC3*0.8, smoothstep(0.07, 0.065, vUv.y));
     float tape = 1.0 - 0.78*(1.0 - smoothstep(0.0, 0.05, f)*smoothstep(1.0, 0.95, f));
     float hseam = 1.0 - 0.45*(1.0 - smoothstep(0.0, 0.012, abs(fract(vUv.y*12.0) - 0.5) - 0.48));
     float fy = fract(vUv.y*12.0), pid = g + floor(vUv.y*12.0)*16.0;
-    alb *= (0.93 + 0.12*hash11(pid*1.73)) * mix(0.82, 1.0, smoothstep(0.0, 0.45, vUv.y));
+    alb *= (0.88 + 0.20*hash11(pid*1.73)) * mix(0.78, 1.0, smoothstep(0.0, 0.45, vUv.y));
+    alb *= 0.90 + 0.18*smoothstep(0.15, 0.85, f) * smoothstep(0.85, 0.15, f);  // each gore darker at the tapes
     alb *= 0.97 + 0.06*vnoise2(vec2(vUv.x*1600.0, vUv.y*900.0));               // weave
     vec3 B = normalize(cross(vN, vT));
     vec3 V = normalize(cameraPosition - vW);
@@ -547,7 +564,7 @@ function makeBalloon(b) {
     float wl = vnoise2(vec2(f*7.0 + g*3.1, vUv.y*26.0));
     float wl2 = vnoise2(vec2(f*23.0 + g*1.7, vUv.y*70.0));
     float crease = vnoise2(vec2(vUv.y*140.0, g*5.0)) * smoothstep(0.30, 0.0, min(f, 1.0 - f));
-    float wrk = (wl - 0.5)*(0.35 + 0.9*slack) + (wl2 - 0.5)*0.35*slack;
+    float wrk = (wl - 0.5)*(0.45 + 1.1*slack) + (wl2 - 0.5)*0.45*slack;
     vec3 n = normalize(N0 + vT*((f - 0.5)*1.05 + wrk*0.9) + B*((fy - 0.5)*0.14 + (crease - 0.5)*0.25));
     if (inside) n = -n;
     float ndl = dot(n, uSunDir), ndv = dot(n, V);
@@ -563,15 +580,15 @@ function makeBalloon(b) {
       vec3 amb = (vec3(0.18, 0.28, 0.52) * 0.34 * (0.45 + 0.55*n.y) + vec3(0.16, 0.11, 0.06)*0.40*max(-n.y, 0.0)) * occ;
       // light through the fabric: the far side is sunlit, so the near side glows where it faces away from the sun;
       // strongest along the line of sight to the sun, weaker toward the limb (longer, oblique path), never uniform
-      float lobe = pow(bd, 10.0)*1.9 + pow(bd, 3.0)*0.30;
+      float lobe = pow(bd, 7.5)*2.9 + pow(bd, 2.2)*0.55;
       float away = smoothstep(-0.15, 0.75, -ndl);
       float limb = pow(max(abs(ndv), 0.0), 0.7);
       vec3 trans = uSunCol * lobe * away * limb * 1.35 * pass * thick * (0.50 + 0.95*wl) * (0.8 + 0.4*wl2*slack);
       vec3 inner = vec3(1.0, 0.52, 0.18) * uBurn * 2.6 * pow(1.0 - vUv.y, 1.8) * thick * pass;
-      col = alb * (L + amb) * tape * hseam * (0.70 + 0.6*wl) + sat * sat * (trans + inner);
+      col = alb * (L + amb) * tape * hseam * (0.55 + 0.55*wl + 0.25*wl2) + sat * sat * (trans + inner);
       // rim on the silhouette edge that faces the low sun
       float rim = pow(1.0 - abs(ndv), 3.0) * smoothstep(-0.30, 0.45, ndl) * sh;
-      col += uSunCol * vec3(1.0, 0.84, 0.62) * rim * 2.6 * (0.35 + 0.65*pass);
+      col += uSunCol * vec3(1.0, 0.84, 0.62) * rim * 3.2 * (0.40 + 0.60*pass);
       vec3 Hh = normalize(uSunDir + V);
       col += uSunCol * 0.09 * pow(max(dot(n, Hh), 0.0), 22.0) * sh;               // nylon sheen
     } else {
@@ -604,7 +621,7 @@ function makeBalloon(b) {
              + uSunCol*vec3(1.0,0.8,0.55)*rim*0.8*(1.0 - rimB*0.6);
     gl_FragColor = vec4(atmo(col, vW), 1.0);
   }`, { uBurn: em.uniforms.uBurn });
-  const basket = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.1, 1.5, 1, 4, 1), bm); basket.position.y = -5.0; basket.layers.enable(1); grp.add(basket);
+  const basket = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.35, 2.0, 1, 5, 1), bm); basket.position.y = -5.15; basket.layers.enable(1); grp.add(basket);
   // steel: uprights from the basket corners to the burner frame, the frame, twin burner coils
   const sm = mat(/* glsl */`varying vec3 vW; varying vec3 vN; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`,
   /* glsl */`varying vec3 vW; varying vec3 vN; uniform float uBurn;
@@ -615,8 +632,8 @@ function makeBalloon(b) {
              + uSunCol*vec3(1.0,0.8,0.55)*pow(1.0 - abs(dot(n,V)), 4.0)*1.4*sh + vec3(1.0,0.5,0.15)*uBurn*0.8*max(n.y,0.0);
     gl_FragColor = vec4(atmo(col, vW), 1.0); }`, { uBurn: em.uniforms.uBurn });
   for (let i = 0; i < 4; i++) {
-    const cx = (i & 1 ? 1 : -1) * 0.68, cz = (i & 2 ? 1 : -1) * 0.68;
-    const a = new THREE.Vector3(cx, -4.45, cz), b2 = new THREE.Vector3(cx * 0.5, -2.85, cz * 0.5);
+    const cx = (i & 1 ? 1 : -1) * 0.90, cz = (i & 2 ? 1 : -1) * 0.90;
+    const a = new THREE.Vector3(cx, -4.55, cz), b2 = new THREE.Vector3(cx * 0.5, -2.85, cz * 0.5);
     const up = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, a.distanceTo(b2), 6), sm);
     up.position.copy(a).add(b2).multiplyScalar(0.5); up.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b2.clone().sub(a).normalize()); up.layers.enable(1); grp.add(up);
   }
@@ -625,10 +642,10 @@ function makeBalloon(b) {
   // ropes
   const lp = [];
   for (let i = 0; i < 8; i++) {
-    const a = i / 8 * Math.PI * 2 + 0.2, bx = Math.sign(Math.cos(a)) * 0.72, bz = Math.sign(Math.sin(a)) * 0.72;
-    lp.push(bx, -4.45, bz, Math.cos(a) * 2.35, 0.05, Math.sin(a) * 2.35);
+    const a = i / 8 * Math.PI * 2 + 0.2, bx = Math.sign(Math.cos(a)) * 0.95, bz = Math.sign(Math.sin(a)) * 0.95;
+    lp.push(bx, -4.55, bz, Math.cos(a) * 2.35, 0.05, Math.sin(a) * 2.35);
   }
-  lp.push(-0.4, -4.45, 0, -0.25, -3.0, 0, 0.4, -4.45, 0, 0.25, -3.0, 0);
+  lp.push(-0.5, -4.55, 0, -0.25, -3.0, 0, 0.5, -4.55, 0, 0.25, -3.0, 0);
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
   const lm = mat(`varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
     `varying vec3 vW; void main(){ gl_FragColor = vec4(atmo(vec3(0.03,0.025,0.02), vW), 1.0); }`);
@@ -636,7 +653,7 @@ function makeBalloon(b) {
   // burner frame
   
   // flame
-  const fg = new THREE.ConeGeometry(0.42, 3.6, 16, 6, true); fg.translate(0, 1.8, 0);
+  const fg = new THREE.ConeGeometry(0.38, 3.4, 16, 6, true); fg.translate(0, 1.7, 0);
   const fm = mat(/* glsl */`varying vec2 vUv; varying vec3 vW; uniform float uBurn;
     void main(){ vUv = uv; vec3 p = position;
       float k = uv.y; float wob = (vnoise2(vec2(uTime*9.0, k*3.0)) - 0.5)*0.35*k;
@@ -648,7 +665,7 @@ function makeBalloon(b) {
       vec3 c = mix(vec3(0.6, 0.75, 1.6), vec3(3.2, 1.35, 0.35), smoothstep(0.0, 0.35, k));
       c = mix(c, vec3(1.6, 0.35, 0.05), smoothstep(0.55, 1.0, k));
       float a = (1.0 - smoothstep(0.55, 1.0, k + (n - 0.5)*0.4)) * uBurn;
-      gl_FragColor = vec4(min(c * a * 5.0, vec3(14.0)), 1.0); }`, { uBurn: em.uniforms.uBurn }, { transparent: true, blending: THREE.AdditiveBlending, depthWrite: true, side: THREE.DoubleSide });  // writes depth so it does not feed the sky-only god rays
+      gl_FragColor = vec4(min(c * a * 2.4, vec3(5.5)), 1.0); }`, { uBurn: em.uniforms.uBurn }, { transparent: true, blending: THREE.AdditiveBlending, depthWrite: true, side: THREE.DoubleSide });  // writes depth so it does not feed the sky-only god rays
   const flame = new THREE.Mesh(fg, fm); flame.position.y = -2.65; flame.renderOrder = 5; grp.add(flame);
   grp.userData = { b, uBurn: em.uniforms.uBurn };
   return grp;
@@ -760,6 +777,8 @@ export function updateWorld(W, T, shot) {
     const b = g.userData.b; balloonPos(b, T, g.position);
     g.rotation.set(Math.sin(T * 0.4 + b.alt) * 0.012, T * 0.03 + b.alt, Math.sin(T * 0.33 + b.alt) * 0.012);
     g.userData.uBurn.value = burn(b.id, T);
+    // far balloons read as crescent blobs in the orbit/ending — keep only the hero when asked
+    g.visible = !(shot.hideFar && b.id !== 'hero');
   }
   W.grass.visible = !!shot.grass;
   // birds: pure function of T, placed by the shot

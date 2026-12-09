@@ -159,7 +159,7 @@ export class Post {
     void main(){ vec3 c = max(max(texture(tSrc, vUv + uTx*vec2(-0.5,-0.5)).rgb, texture(tSrc, vUv + uTx*vec2(0.5,-0.5)).rgb),
                               max(texture(tSrc, vUv + uTx*vec2(-0.5,0.5)).rgb, texture(tSrc, vUv + uTx*vec2(0.5,0.5)).rgb)); float l = luma(c);
       c *= min(1.0, uTh.y / max(l, 1e-3)); l = luma(c);
-      o = vec4(c * max(l - uTh.x, 0.0) / max(l, 1e-3), 1.0); }`, { tSrc: { value: this.mb.texture }, uTx: { value: new THREE.Vector2(1 / W, 1 / H) }, uTh: { value: new THREE.Vector2(5.0, 14) } });
+      o = vec4(c * max(l - uTh.x, 0.0) / max(l, 1e-3), 1.0); }`, { tSrc: { value: this.mb.texture }, uTx: { value: new THREE.Vector2(1 / W, 1 / H) }, uTh: { value: new THREE.Vector2(9.0, 18) } });
     this.pStreak = new Pass(/* glsl */`
     uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uStep;
     void main(){ vec3 acc = vec3(0.0); float ws = 0.0;
@@ -208,12 +208,12 @@ export class Post {
       col += vec3(1.0, 0.33, 0.12) * max(bloom - 1.0, 0.0) * 0.085;   // halation
       vec3 stkCore = texture(tStreak, uv).rgb*0.25 + texture(tS2, uv).rgb*0.7;              // horizontal pyramid: thin warm core ...
       vec3 stkTail = texture(tS3, uv).rgb*1.4 + texture(tS4, uv).rgb*2.4;                   // ... and a long cool tail
-      col += (stkCore*vec3(1.0, 0.92, 0.82) + stkTail*vec3(0.55, 0.72, 1.0)) * uStreak * 2.0;
-      // lens ghosts mirrored through the centre
+      col += (stkCore*vec3(1.0, 0.92, 0.82) + stkTail*vec3(0.55, 0.72, 1.0)) * uStreak * 2.0 * max(uSunIn, 0.15);
+      // lens ghosts only when the sun is actually in / near frame — otherwise a burner or rim makes a rogue crescent
       vec2 gd = 0.5 - uv;
       vec3 gh = texture(tGhost, uv + gd*1.35).rgb * vec3(0.9, 0.6, 0.3) + texture(tGhost, uv + gd*2.25).rgb * vec3(0.3, 0.6, 0.9)
               + texture(tGhost, uv + gd*1.7).rgb * vec3(0.6, 0.9, 0.5) * 0.6;
-      col += gh * 0.014 * 1.5;
+      col += gh * 0.008 * uSunIn;
       col += texture(tShaft, uv).rgb * vec3(1.0, 0.88, 0.70) * uShaft;
       col *= uExp;
       float l = luma(col);
@@ -222,10 +222,12 @@ export class Post {
       l = luma(col);
       // split tone: cool shadows, neutral mids, warm only in the highlights (never an overall yellow cast)
       col *= mix(vec3(0.97, 1.0, 1.04), vec3(1.05, 1.0, 0.90), smoothstep(0.35, 0.85, l));
-      col = mix(col, col*vec3(0.82, 0.96, 1.18), (1.0 - smoothstep(0.0, 0.34, l))*0.85);
+      col = mix(col, col*vec3(0.86, 0.97, 1.14), (1.0 - smoothstep(0.0, 0.38, l))*0.70);
       float yl = max(min(col.r, col.g) - col.b, 0.0);                                   // pull yellow out of the mids
-      col -= vec3(0.30, 0.22, -0.10) * yl * smoothstep(0.08, 0.30, l) * (1.0 - smoothstep(0.55, 0.9, l));
-      col = max(col - 0.010, 0.0) / (1.0 - 0.010);                                     // black point: real blacks
+      col -= vec3(0.28, 0.20, -0.08) * yl * smoothstep(0.08, 0.30, l) * (1.0 - smoothstep(0.55, 0.9, l));
+      // soft black point — keep shadow detail (orbit/ending were crushing to mud)
+      col = max(col - 0.004, 0.0) / (1.0 - 0.004);
+      col = mix(col, col + vec3(0.012, 0.016, 0.028), (1.0 - smoothstep(0.0, 0.22, luma(col)))*0.55);
       col = pow(max(col, 0.0), vec3(1.02));
       col = clamp(col, 0.0, 1.0);                                                        // the S-curve below folds back above 1 (made the sun core blue)
       col = mix(col, col*col*(3.0 - 2.0*col), 0.62 + uPunch*0.3);
@@ -290,6 +292,11 @@ export class Post {
     const f = this.pFilm.u;
     f.uExp.value = s.exp; f.uTint.value.set(...(s.tint || [1, 1, 1])); f.uShaft.value = near ? s.shaft : 0; f.uFrame.value = s.frame;
     f.uFade.value = s.fade; f.uStreak.value = s.streak ?? 0.085; f.uGrain.value = s.grain ?? 0.05; f.uPunch.value = s.punch ?? 0;
+    f.uSun.value.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5);
+    // 1 when sun is in frame, falls off outside — kills rogue ghosts from the burner alone
+    const sx = Math.abs(sp.x), sy = Math.abs(sp.y);
+    // require the sun well inside the frame before any ghost/streak seed is allowed
+    f.uSunIn.value = (facing > 0 && sx < 0.92 && sy < 0.92) ? (1 - Math.max(sx, sy) * 0.35) : 0;
     this.pFilm.run(r, null);
   }
   debug(which) { // draw an intermediate buffer to the screen
