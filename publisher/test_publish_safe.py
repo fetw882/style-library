@@ -435,7 +435,7 @@ class BundleTests(unittest.TestCase):
             personal = json.loads(archive.extractfile("my-styles-publisher/card-info/library-overlays.json").read().decode("utf-8"))
             self.assertEqual(len(briefs["items"]), 285)
             self.assertEqual(len(official["items"]), 99)
-            self.assertEqual(len(personal["items"]), 9)
+            self.assertEqual(len(personal["items"]), 10)
             self.assertEqual(
                 archive.extractfile("my-styles-publisher/card-info/official-overlays.json").read(),
                 (ROOT / "official-overlays.json").read_bytes(),
@@ -555,12 +555,12 @@ class PublicSnapshotTests(unittest.TestCase):
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         self.assertEqual(module.public_library(), {"hash": "", "count": 0, "styles": []})
-        self.assertEqual(module.CLIENT_OWN_SLUGS, frozenset({"papercraft-popup", "manim-3b1b-explainer"}))
+        self.assertEqual(module.CLIENT_OWN_SLUGS, frozenset({"papercraft-popup", "manim-3b1b-explainer", "threejs-cinematic-scenes"}))
         library = json.loads((ROOT / "library.json").read_text(encoding="utf-8"))
-        self.assertGreaterEqual(len(library["styles"]), 9)
+        self.assertGreaterEqual(len(library["styles"]), 10)
         public = module.public_library(library)
-        self.assertEqual([item["slug"] for item in public["styles"]], ["manim-3b1b-explainer", "papercraft-popup"])
-        self.assertEqual(public["count"], 2)
+        self.assertEqual([item["slug"] for item in public["styles"]], ["manim-3b1b-explainer", "papercraft-popup", "threejs-cinematic-scenes"])
+        self.assertEqual(public["count"], 3)
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         gallery = module.embedded_gallery(html)
         self.assertEqual(len(gallery["categories"]), 15)
@@ -574,8 +574,8 @@ class PublicSnapshotTests(unittest.TestCase):
             .group(1)
             .replace("<\\/", "</")
         )
-        self.assertEqual([item["slug"] for item in snapshot["library"]["styles"]], ["manim-3b1b-explainer", "papercraft-popup"])
-        self.assertEqual(snapshot["library"]["count"], 2)
+        self.assertEqual([item["slug"] for item in snapshot["library"]["styles"]], ["manim-3b1b-explainer", "papercraft-popup", "threejs-cinematic-scenes"])
+        self.assertEqual(snapshot["library"]["count"], 3)
         self.assertEqual(len(snapshot["official"]), 99)
 
 
