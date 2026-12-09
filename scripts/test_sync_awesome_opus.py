@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COMMIT = "92aee2f586ac0715cb3cbcb6384834f98a33383d"
 MIT = "MIT License\n\nCopyright (c) 2026 yihui-dev\nPermission is hereby granted.\n"
 README = "# Awesome\n\n## Credits\n\nEvery video and prompt belongs to its creator, linked from each entry.\n"
-LIBRARY_SHA = "0425a9d4e9757012d367bf11632bcffb8df862102ee752905d9ac60e9daf2fff"
+LIBRARY_SHA = "62c7df3a53e247ad1a2fdd5ccd74b56fd131d7a22e3b24407f2a812360ba1f32"
 OFFICIAL_SHA = "f67cc8eedecaac122a0667fdcbbcf05939eb181f8999e6f12262b39b9b807367"
 
 

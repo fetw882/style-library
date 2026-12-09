@@ -206,8 +206,9 @@ export class Post {
       vec3 bloom = texture(tBloom, uv).rgb;
       col = mix(col, bloom, 0.045);
       col += vec3(1.0, 0.33, 0.12) * max(bloom - 1.0, 0.0) * 0.085;   // halation
-      vec3 stk = texture(tStreak, uv).rgb*0.6 + texture(tS2, uv).rgb*0.9 + texture(tS3, uv).rgb*1.4 + texture(tS4, uv).rgb*2.4;   // horizontal pyramid: thin core, long tail
-      col += stk * vec3(0.55, 0.70, 1.0) * uStreak * 2.0;
+      vec3 stkCore = texture(tStreak, uv).rgb*0.25 + texture(tS2, uv).rgb*0.7;              // horizontal pyramid: thin warm core ...
+      vec3 stkTail = texture(tS3, uv).rgb*1.4 + texture(tS4, uv).rgb*2.4;                   // ... and a long cool tail
+      col += (stkCore*vec3(1.0, 0.92, 0.82) + stkTail*vec3(0.55, 0.72, 1.0)) * uStreak * 2.0;
       // lens ghosts mirrored through the centre
       vec2 gd = 0.5 - uv;
       vec3 gh = texture(tGhost, uv + gd*1.35).rgb * vec3(0.9, 0.6, 0.3) + texture(tGhost, uv + gd*2.25).rgb * vec3(0.3, 0.6, 0.9)
@@ -219,11 +220,15 @@ export class Post {
       col = mix(col, vec3(l), smoothstep(3.0, 14.0, l)*0.5);         // highlight desaturation
       col = hable(col*1.9) / hable(vec3(11.2));
       l = luma(col);
-      col *= mix(vec3(0.98, 1.0, 1.03), vec3(1.045, 1.0, 0.91), smoothstep(0.12, 0.70, l));
-      col = mix(col, col*vec3(0.90, 0.985, 1.10), (1.0 - smoothstep(0.0, 0.38, l))*0.65);
-      col = col*(1.0 - 0.012) + vec3(0.009, 0.010, 0.012);
-      col = pow(max(col, 0.0), vec3(0.97));
-      col = mix(col, col*col*(3.0 - 2.0*col), 0.50 + uPunch*0.3);
+      // split tone: cool shadows, neutral mids, warm only in the highlights (never an overall yellow cast)
+      col *= mix(vec3(0.97, 1.0, 1.04), vec3(1.05, 1.0, 0.90), smoothstep(0.35, 0.85, l));
+      col = mix(col, col*vec3(0.82, 0.96, 1.18), (1.0 - smoothstep(0.0, 0.34, l))*0.85);
+      float yl = max(min(col.r, col.g) - col.b, 0.0);                                   // pull yellow out of the mids
+      col -= vec3(0.30, 0.22, -0.10) * yl * smoothstep(0.08, 0.30, l) * (1.0 - smoothstep(0.55, 0.9, l));
+      col = max(col - 0.010, 0.0) / (1.0 - 0.010);                                     // black point: real blacks
+      col = pow(max(col, 0.0), vec3(1.02));
+      col = clamp(col, 0.0, 1.0);                                                        // the S-curve below folds back above 1 (made the sun core blue)
+      col = mix(col, col*col*(3.0 - 2.0*col), 0.62 + uPunch*0.3);
       col = max(mix(vec3(luma(col)), col, 1.10 + uPunch*0.1), 0.0);
       col *= uTint;
       float vig = 1.0 - 0.18*smoothstep(0.35, 1.45, length(p*vec2(1.0, 0.75)));

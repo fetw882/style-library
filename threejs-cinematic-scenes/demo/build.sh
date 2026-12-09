@@ -16,7 +16,7 @@ ffmpeg -loglevel error -y -framerate 24 -i frames/f%04d.png \
   -vf "pad=1440:810:0:103:black,scale=960:540:flags=lanczos" \
   -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -movflags +faststart -an ../test.mp4
 ffmpeg -loglevel error -y -ss 6.6  -i ../test.mp4 -frames:v 1 -q:v 3 ../test.jpg
-ffmpeg -loglevel error -y -ss 16.8 -i ../test.mp4 -frames:v 1 -q:v 3 ../styleframe.jpg
+ffmpeg -loglevel error -y -ss 16.6 -i ../test.mp4 -frames:v 1 -q:v 3 ../styleframe.jpg
 rm -rf frames
 ls -la ../test.mp4 ../test.jpg ../styleframe.jpg
 # Real-time preview instead: python3 -m http.server -d . 8000  ->  http://127.0.0.1:8000/index.html?play=1
