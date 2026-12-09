@@ -1,0 +1,27 @@
+{
+ "slug": "threejs-cinematic-scenes",
+ "en": "Three.js Cinematic",
+ "cn": "Three.js 电影感",
+ "based_on": "Style study of the agent skill michaelheina/threejs-cinematic-skill-for-agents (skill name threejs-cinematic-scenes, MIT, Copyright (c) 2026 Michael Heina), read at commit 036ee2a. The demo is own code written to the skill's order of operations; engine three.js r187 (MIT, Three.js Authors), fetched at build time, not bundled.",
+ "borrows": [
+  "the look comes from light and post, not from polygons: plain cones, spheres and a height-field look like film once the light and the lens chain are right",
+  "a full lens chain where every stage is visible: MSAA, SAO, sky-only god rays, anamorphic streaks and ghosts, depth-aware motion blur, bloom with halation, oval-bokeh depth of field, barrel distortion and chromatic aberration, film grain, split-tone grade",
+  "the sun colour is computed from the sun height (atmospheric transmittance), not picked from a palette",
+  "golden hour: the sun about 12-15 degrees up, behind the subject, so the subject is back-lit with a rim",
+  "cool shadows, warm highlights (split tone after a Hable curve)",
+  "varied camera language per shot (truck, low lateral track, crane, orbit, push through trees, dolly zoom), with hand-held noise and rack focus measured in dioptres",
+  "near-field defocus: something soft between the lens and the subject in most shots",
+  "every frame is a pure function of time T, so a frame-by-frame capture is exact and cuts can sit on a beat"
+ ],
+ "size": "1440x603 (2.39:1) letterboxed into 16:9",
+ "test_size": "960x540",
+ "fps": 24,
+ "library_version": "three.js r187 (WebGL2), rendered in headless Chrome via Playwright on an Apple M4 GPU (ANGLE Metal)",
+ "created": "2026-12-09",
+ "status": "draft",
+ "line": "A back-lit golden-hour valley where plain geometry reads as film: hot-air balloons against a low sun, defocused grass in front of the lens, god rays through a pine grove, anamorphic streaks and grain, under a camera that tracks, cranes, orbits and dolly-zooms.",
+ "line_cn": "逆光的黄金时刻山谷：低太阳背后的热气球，镜头前虚化的草，松林里的光柱，横向镜头拉丝与胶片颗粒；简单几何体靠光和后期拍出电影感，镜头横移、升降、环绕、穿林、滑动变焦轮番上阵。",
+ "source": "https://github.com/michaelheina/threejs-cinematic-skill-for-agents (MIT License, Copyright (c) 2026 Michael Heina). This entry is a style study of that skill's method. The demo (First Light Over the Valley: balloons at sunrise) is original content written from scratch; it is not Michael Heina's work, not endorsed by him, does not remake his example film, and uses none of its footage, frames, models, music or sound.",
+ "license": "Upstream skill: MIT (Michael Heina), notice kept in demo/LICENSE-upstream-threejs-cinematic.txt. three.js: MIT (Three.js Authors), fetched by build.sh, not bundled. Demo code and scene: own work.",
+ "audio": "none (silent demo, no TTS, no music)"
+}
